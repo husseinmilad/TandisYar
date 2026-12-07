@@ -16,7 +16,7 @@ export const GITHUB_DATA_SOURCES = [
     repo: 'taugr/scranbook',
     url: 'https://github.com/taugr/scranbook',
     role: 'فهرست آفلاین تغذیه با داده‌های USDA FoodData Central و CoFID؛ کالری و درشت‌مغذی‌ها برای هر ۱۰۰ گرم',
-    records: '۷٬۰۸۰ رکورد کامل و پالایش‌شده · USDA: CC0 1.0 · CoFID: OGL v3.0',
+    records: '۸٬۵۳۶ رکورد با انرژی و درشت‌مغذی‌های کامل؛ فیبرِ ناموجود به‌صورت نامشخص نگهداری می‌شود · USDA: CC0 1.0 · CoFID: OGL v3.0',
   },
   {
     repo: 'DavidArthur2/food-nutrition-dataset',
