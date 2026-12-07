@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'capacitor.config.ts'
+      - 'capacitor.config.json'
       - '.github/workflows/build-android-apk.yml'
       - 'src/**'
       - 'public/**'
