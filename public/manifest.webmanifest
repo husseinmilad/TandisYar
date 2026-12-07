@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "تندیس‌یار — کالری‌شمار هوشمند و داشبورد سلامت",
-  "short_name": "تندیس‌یار",
-  "description": "کالری‌شماری غذاهای ایرانی و بین‌المللی، کالری‌سوزی MET، ردیابی خودکار فعالیت، رژیم غذایی و داشبورد مدیریتی.",
+  "name": "سلامت همراه",
+  "short_name": "سلامت همراه",
+  "description": "برنامه سلامت همراه برای پایش تغذیه، فعالیت بدنی و مدیریت سلامت.",
   "theme_color": "#0F766E",
   "background_color": "#F6F8F7",
   "display": "standalone",
@@ -11,25 +11,18 @@
   "lang": "fa",
   "start_url": "/",
   "scope": "/",
-  "categories": ["health", "fitness", "lifestyle", "medical"],
+  "categories": [
+    "health",
+    "fitness",
+    "lifestyle",
+    "medical"
+  ],
   "icons": [
     {
-      "src": "/pwa-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/pwa-512x512.png",
+      "src": "/health-logo.jpg",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/pwa-maskable-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     }
   ]
 }
