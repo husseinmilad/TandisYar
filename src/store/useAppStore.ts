@@ -26,6 +26,50 @@ interface PersistedState {
   activeUserId: string;
   foods: FoodItem[];
   activities: ActivityItem[];
+  catalogVersion?: number;
+  foodOverrides?: FoodItem[];
+  deletedFoodIds?: string[];
+  activityOverrides?: ActivityItem[];
+  deletedActivityIds?: string[];
+}
+
+function mergeFoodCatalog(savedFoods: FoodItem[] = [], overrides?: FoodItem[], deletedIds: string[] = []): FoodItem[] {
+  const baseIds = new Set(INITIAL_FOODS.map((food) => food.id));
+  const overrideItems = overrides ?? savedFoods.filter((food) => baseIds.has(food.id));
+  const overrideMap = new Map(overrideItems.map((food) => [food.id, food]));
+  const deleted = new Set(deletedIds);
+  const customFoods = savedFoods.filter((food) => food.isCustom && !deleted.has(food.id));
+  return [
+    ...INITIAL_FOODS.filter((food) => !deleted.has(food.id)).map((food) => overrideMap.get(food.id) ?? food),
+    ...customFoods,
+  ];
+}
+
+function mergeActivityCatalog(savedActivities: ActivityItem[] = [], overrides?: ActivityItem[], deletedIds: string[] = []): ActivityItem[] {
+  const baseIds = new Set(INITIAL_ACTIVITIES.map((activity) => activity.id));
+  const overrideItems = overrides ?? savedActivities.filter((activity) => baseIds.has(activity.id));
+  const overrideMap = new Map(overrideItems.map((activity) => [activity.id, activity]));
+  const deleted = new Set(deletedIds);
+  const customActivities = savedActivities.filter((activity) => activity.isCustom && !deleted.has(activity.id));
+  return [
+    ...INITIAL_ACTIVITIES.filter((activity) => !deleted.has(activity.id)).map((activity) => overrideMap.get(activity.id) ?? activity),
+    ...customActivities,
+  ];
+}
+
+function compactPersistedState(state: PersistedState): PersistedState {
+  const baseFoodMap = new Map(INITIAL_FOODS.map((food) => [food.id, food]));
+  const baseActivityMap = new Map(INITIAL_ACTIVITIES.map((activity) => [activity.id, activity]));
+  return {
+    ...state,
+    catalogVersion: 2,
+    foods: state.foods.filter((food) => food.isCustom),
+    foodOverrides: state.foods.filter((food) => baseFoodMap.has(food.id) && food !== baseFoodMap.get(food.id)),
+    deletedFoodIds: state.deletedFoodIds ?? [],
+    activities: state.activities.filter((activity) => activity.isCustom),
+    activityOverrides: state.activities.filter((activity) => baseActivityMap.has(activity.id) && activity !== baseActivityMap.get(activity.id)),
+    deletedActivityIds: state.deletedActivityIds ?? [],
+  };
 }
 
 function loadInitialState(): PersistedState {
@@ -34,9 +78,14 @@ function loadInitialState(): PersistedState {
     if (raw) {
       const parsed = JSON.parse(raw) as PersistedState;
       if (Array.isArray(parsed.users) && parsed.users.length > 0 && Array.isArray(parsed.foods)) {
+        const deletedFoodIds = Array.isArray(parsed.deletedFoodIds) ? parsed.deletedFoodIds : [];
+        const deletedActivityIds = Array.isArray(parsed.deletedActivityIds) ? parsed.deletedActivityIds : [];
         return {
           ...parsed,
-          activities: Array.isArray(parsed.activities) ? parsed.activities : INITIAL_ACTIVITIES,
+          foods: mergeFoodCatalog(parsed.foods, parsed.foodOverrides, deletedFoodIds),
+          activities: mergeActivityCatalog(Array.isArray(parsed.activities) ? parsed.activities : [], parsed.activityOverrides, deletedActivityIds),
+          deletedFoodIds,
+          deletedActivityIds,
         };
       }
     }
@@ -49,6 +98,8 @@ function loadInitialState(): PersistedState {
     activeUserId: users[0].id,
     foods: INITIAL_FOODS,
     activities: INITIAL_ACTIVITIES,
+    deletedFoodIds: [],
+    deletedActivityIds: [],
   };
 }
 
@@ -71,7 +122,7 @@ export function useAppStore() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(compactPersistedState(state)));
     } catch {
       // Ignore storage quota errors
     }
@@ -560,7 +611,12 @@ export function useAppStore() {
   const deleteFood = useCallback(
     (foodId: string) => {
       const food = state.foods.find((item) => item.id === foodId);
-      setState((prev) => ({ ...prev, foods: prev.foods.filter((item) => item.id !== foodId) }));
+      const isBaseFood = INITIAL_FOODS.some((item) => item.id === foodId);
+      setState((prev) => ({
+        ...prev,
+        foods: prev.foods.filter((item) => item.id !== foodId),
+        deletedFoodIds: isBaseFood ? [...new Set([...(prev.deletedFoodIds ?? []), foodId])] : (prev.deletedFoodIds ?? []),
+      }));
       pushToast('خوراکی از بانک حذف شد', food?.nameFa, 'info');
     },
     [state.foods, pushToast]
@@ -577,7 +633,12 @@ export function useAppStore() {
   const deleteActivityFromDatabase = useCallback(
     (activityId: string) => {
       const activity = state.activities.find((item) => item.id === activityId);
-      setState((prev) => ({ ...prev, activities: prev.activities.filter((item) => item.id !== activityId) }));
+      const isBaseActivity = INITIAL_ACTIVITIES.some((item) => item.id === activityId);
+      setState((prev) => ({
+        ...prev,
+        activities: prev.activities.filter((item) => item.id !== activityId),
+        deletedActivityIds: isBaseActivity ? [...new Set([...(prev.deletedActivityIds ?? []), activityId])] : (prev.deletedActivityIds ?? []),
+      }));
       pushToast('فعالیت از بانک حذف شد', activity?.nameFa, 'info');
     },
     [state.activities, pushToast]
@@ -665,6 +726,8 @@ export function useAppStore() {
       activeUserId: users[0].id,
       foods: INITIAL_FOODS,
       activities: INITIAL_ACTIVITIES,
+      deletedFoodIds: [],
+      deletedActivityIds: [],
     };
     setState(fresh);
     setSelectedDate(formatDateISO(new Date()));
@@ -715,6 +778,8 @@ export function useAppStore() {
       activeUserId: cleanUser.id,
       foods: INITIAL_FOODS,
       activities: INITIAL_ACTIVITIES,
+      deletedFoodIds: [],
+      deletedActivityIds: [],
     });
     setSelectedDate(todayIso);
     pushToast('تمام داده‌ها پاکسازی شدند', 'پروفایل جدید و خالی آماده ثبت اطلاعات شماست.', 'info');
@@ -725,9 +790,9 @@ export function useAppStore() {
       const todayIso = formatDateISO(new Date());
       const payload = {
         app: 'سلامت همراه',
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
-        data: state,
+        data: compactPersistedState(state),
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -763,14 +828,15 @@ export function useAppStore() {
           ? (candidate.activeUserId as string)
           : candidate.users[0].id;
 
+        const deletedFoodIds = Array.isArray(candidate.deletedFoodIds) ? candidate.deletedFoodIds : [];
+        const deletedActivityIds = Array.isArray(candidate.deletedActivityIds) ? candidate.deletedActivityIds : [];
         setState({
           users: candidate.users,
           activeUserId: nextActiveId,
-          foods: candidate.foods,
-          activities:
-            Array.isArray(candidate.activities) && candidate.activities.length > 0
-              ? candidate.activities
-              : INITIAL_ACTIVITIES,
+          foods: mergeFoodCatalog(candidate.foods, candidate.foodOverrides, deletedFoodIds),
+          activities: mergeActivityCatalog(Array.isArray(candidate.activities) ? candidate.activities : [], candidate.activityOverrides, deletedActivityIds),
+          deletedFoodIds,
+          deletedActivityIds,
         });
         setSelectedDate(formatDateISO(new Date()));
         pushToast('اطلاعات با موفقیت بازیابی شدند', `${candidate.users.length} پروفایل کاربری و تمام سوابق بازگردانی شدند.`);
