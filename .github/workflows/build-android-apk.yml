@@ -2,7 +2,7 @@ name: Build Salamat Hamrah Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
     paths:
       - 'capacitor.config.json'
       - '.github/workflows/build-android-apk.yml'
@@ -37,49 +37,81 @@ jobs:
           java-version: '21'
 
       - name: Install web dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Build web application
         run: npm run build
 
       - name: Install Capacitor Android 7
-        run: npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 --no-audit --no-fund
+        run: npm install --no-save --legacy-peer-deps @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 --no-audit --no-fund
 
       - name: Generate Android project
-        run: npx cap add android
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
 
       - name: Configure Android icon and disable edge-to-edge overlap
+        shell: bash
         run: |
           LOGO="public/assets/aistudio/______ChatGPT_______________________95d51f9f.png"
           if [ -f "$LOGO" ]; then
-            for dir in android/app/src/main/res/mipmap-*; do
+            for spec in \
+              "mipmap-mdpi:48:108" \
+              "mipmap-hdpi:72:162" \
+              "mipmap-xhdpi:96:216" \
+              "mipmap-xxhdpi:144:324" \
+              "mipmap-xxxhdpi:192:432"
+            do
+              IFS=":" read -r density lsize fsize <<< "$spec"
+              dir="android/app/src/main/res/$density"
               if [ -d "$dir" ]; then
-                cp "$LOGO" "$dir/ic_launcher.png"
-                cp "$LOGO" "$dir/ic_launcher_round.png"
-                cp "$LOGO" "$dir/ic_launcher_foreground.png"
+                inner=$((fsize * 68 / 100))
+                if command -v convert >/dev/null 2>&1; then
+                  convert "$LOGO" -resize "${lsize}x${lsize}" "$dir/ic_launcher.png"
+                  convert "$LOGO" -resize "${lsize}x${lsize}" "$dir/ic_launcher_round.png"
+                  convert "$LOGO" -resize "${inner}x${inner}" -background none -gravity center -extent "${fsize}x${fsize}" "$dir/ic_launcher_foreground.png"
+                else
+                  cp "$LOGO" "$dir/ic_launcher.png"
+                  cp "$LOGO" "$dir/ic_launcher_round.png"
+                  cp "$LOGO" "$dir/ic_launcher_foreground.png"
+                fi
               fi
             done
           fi
-          STYLES="android/app/src/main/res/values/styles.xml"
-          if [ -f "$STYLES" ]; then
-            node -e '
-              const fs = require("fs");
-              const p = "android/app/src/main/res/values/styles.xml";
+          node -e '
+            const fs = require("fs");
+            const varsPath = "android/variables.gradle";
+            let compileSdk = 35;
+            if (fs.existsSync(varsPath)) {
+              const vars = fs.readFileSync(varsPath, "utf8");
+              const m = vars.match(/compileSdkVersion\s*=\s*(\d+)/);
+              if (m) compileSdk = parseInt(m[1], 10);
+            }
+            const p = "android/app/src/main/res/values/styles.xml";
+            if (fs.existsSync(p)) {
               let xml = fs.readFileSync(p, "utf8");
-              xml = xml.replace(
-                /<style name="AppTheme\.NoActionBar"[^>]*>/,
-                (m) => m + "\n        <item name=\"android:windowOptOutEdgeToEdgeEnforcement\">true</item>\n        <item name=\"android:fitsSystemWindows\">true</item>"
-              );
-              fs.writeFileSync(p, xml, "utf8");
-            '
-          fi
+              if (!xml.includes("android:fitsSystemWindows")) {
+                const optOut = compileSdk >= 35
+                  ? "\n        <item name=\"android:windowOptOutEdgeToEdgeEnforcement\">true</item>"
+                  : "";
+                xml = xml.replace(
+                  /<style name="AppTheme\.NoActionBar"[^>]*>/,
+                  (m) => m + optOut + "\n        <item name=\"android:fitsSystemWindows\">true</item>"
+                );
+                fs.writeFileSync(p, xml, "utf8");
+              }
+            }
+          '
 
       - name: Sync web assets to Android
         run: npx cap sync android
 
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
