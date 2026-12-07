@@ -5,6 +5,7 @@ import {
   Clock,
   Footprints,
   Pause,
+  Pencil,
   Play,
   Plus,
   RefreshCw,
@@ -29,6 +30,7 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
     logActivity,
     addAutoRoutine,
     toggleAutoRoutine,
+    updateAutoRoutine,
     deleteAutoRoutine,
     runAutoRoutinesNow,
     pushToast,
@@ -52,6 +54,32 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
   const [routineActId, setRoutineActId] = useState('act-walk-brisk');
   const [routineMin, setRoutineMin] = useState(25);
   const [routineTime, setRoutineTime] = useState('18:00');
+  const [editingRoutineId, setEditingRoutineId] = useState<string | null>(null);
+  const [editRoutineTitle, setEditRoutineTitle] = useState('');
+  const [editRoutineActId, setEditRoutineActId] = useState('act-walk-brisk');
+  const [editRoutineMinutes, setEditRoutineMinutes] = useState('25');
+  const [editRoutineTime, setEditRoutineTime] = useState('18:00');
+
+  const beginEditRoutine = (rule: (typeof activeUser.autoRoutines)[number]) => {
+    setEditingRoutineId(rule.id);
+    setEditRoutineTitle(rule.title);
+    setEditRoutineActId(rule.activityId);
+    setEditRoutineMinutes(String(rule.durationMinutes));
+    setEditRoutineTime(rule.scheduledTime);
+  };
+
+  const saveRoutineEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRoutineId || !editRoutineTitle.trim()) return;
+    updateAutoRoutine(editingRoutineId, {
+      title: editRoutineTitle.trim(),
+      activityId: editRoutineActId,
+      durationMinutes: Math.max(5, Number(editRoutineMinutes) || 20),
+      scheduledTime: editRoutineTime,
+    });
+    setEditingRoutineId(null);
+  };
+
   const [bannerFailed, setBannerFailed] = useState(false);
 
   const selectedWorkout = activities.find((a) => a.id === selectedWorkoutId) ?? activities[0];
@@ -386,6 +414,16 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
               const estKcal = calculateCaloriesBurned(act.met, activeUser.weightKg, rule.durationMinutes);
               return (
                 <div key={rule.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+                  {editingRoutineId === rule.id ? (
+                    <form onSubmit={saveRoutineEdit} className="grid flex-1 grid-cols-1 sm:grid-cols-4 gap-2">
+                      <input value={editRoutineTitle} onChange={(e) => setEditRoutineTitle(e.target.value)} required className="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-2.5 py-2 text-sm" aria-label="عنوان روتین" />
+                      <select value={editRoutineActId} onChange={(e) => setEditRoutineActId(e.target.value)} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-2 text-xs">{activities.map((item) => <option key={item.id} value={item.id}>{item.nameFa}</option>)}</select>
+                      <input type="number" min="5" max="180" value={editRoutineMinutes} onChange={(e) => setEditRoutineMinutes(e.target.value)} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-2 text-xs" aria-label="مدت به دقیقه" />
+                      <input type="time" value={editRoutineTime} onChange={(e) => setEditRoutineTime(e.target.value)} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-2 text-xs" />
+                      <div className="sm:col-span-4 flex gap-2"><button type="submit" className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-bold text-white">ذخیره</button><button type="button" onClick={() => setEditingRoutineId(null)} className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs">انصراف</button></div>
+                    </form>
+                  ) : (
+                  <>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{rule.title}</p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
@@ -404,6 +442,7 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
                     >
                       {rule.enabled ? 'فعال' : 'غیرفعال'}
                     </button>
+                    <button type="button" onClick={() => beginEditRoutine(rule)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:text-[#0F766E]" aria-label="ویرایش روتین"><Pencil className="h-4 w-4" /></button>
                     <button
                       type="button"
                       onClick={() => deleteAutoRoutine(rule.id)}
@@ -413,6 +452,8 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
+                  </>
+                  )}
                 </div>
               );
             })}
