@@ -205,6 +205,8 @@ export default function App() {
         />
       )}
 
+      <footer className="px-4 pb-20 pt-4 text-center text-[11px] text-slate-400 lg:pb-5 no-print">ساخته شده توسط سیدحسین موسوی</footer>
+
       {/* Toast Feedback Stack */}
       <div className="fixed top-16 left-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none no-print">
         {store.toasts.map((toast) => (
