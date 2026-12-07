@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -13,12 +13,13 @@ import {
 import {
   AlertTriangle,
   Download,
-  Upload,
-  Trash2,
+  ExternalLink,
   Eye,
   Flame,
+  Package,
   RotateCcw,
   Search,
+  Smartphone,
   UserCheck,
   UserPlus,
   Users,
@@ -35,16 +36,21 @@ import {
   getDailyTotals,
   toFa,
 } from '../utils/format';
+import { generateAndroidApkKitZip } from '../utils/apkKitGenerator';
 import { DietPlanId, UserProfile } from '../types/app';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface AdminApkViewProps {
   store: AppStore;
+  initialSubSection?: 'dashboard' | 'apk';
 }
 
-export const AdminApkView: React.FC<AdminApkViewProps> = ({ store }) => {
+export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, initialSubSection = 'dashboard' }) => {
   const {
     users,
     activeUser,
+    foods,
+    activities,
     setActiveUserId,
     selectDietPlan,
     updateUserProfileFields,
@@ -53,29 +59,15 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store }) => {
     pushToast,
   } = store;
 
+  const [subSection, setSubSection] = useState<'dashboard' | 'apk'>(initialSubSection);
+
+  useEffect(() => {
+    setSubSection(initialSubSection);
+  }, [initialSubSection]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'attention' | 'paused'>('all');
   const [inspectedUser, setInspectedUser] = useState<UserProfile | null>(null);
   const [showAddUser, setShowAddUser] = useState(false);
-  const backupInputRef = useRef<HTMLInputElement>(null);
-  const exportBackup = () => {
-    const raw = localStorage.getItem('tandisyar_state_v1');
-    if (!raw) { pushToast('اطلاعاتی برای پشتیبان‌گیری پیدا نشد', undefined, 'warning'); return; }
-    const blob = new Blob([JSON.stringify({ app: 'سلامت همراه', version: 1, exportedAt: new Date().toISOString(), data: JSON.parse(raw) }, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `salamat-hamrah-backup-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url);
-    pushToast('نسخه پشتیبان آماده شد', 'فایل JSON ذخیره شد.');
-  };
-  const importBackup = async (file?: File) => {
-    if (!file) return;
-    try { const parsed = JSON.parse(await file.text()); const data = parsed?.data ?? parsed;
-      if (!Array.isArray(data?.users) || !Array.isArray(data?.foods) || !Array.isArray(data?.activities) || !data?.activeUserId) throw new Error('invalid backup');
-      localStorage.setItem('tandisyar_state_v1', JSON.stringify(data)); window.location.reload();
-    } catch { pushToast('بازیابی انجام نشد', 'فایل انتخاب‌شده معتبر نیست.', 'warning'); }
-  };
-  const clearStoredData = () => {
-    if (!window.confirm('تمام اطلاعات ذخیره‌شده پاک و داده‌های اولیه جایگزین شود؟ پیش از ادامه نسخه پشتیبان بگیرید.')) return;
-    localStorage.removeItem('tandisyar_state_v1'); window.location.reload();
-  };
 
   // Add user form state
   const [newName, setNewName] = useState('');
@@ -87,6 +79,15 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store }) => {
   const [newTargetWeight, setNewTargetWeight] = useState('72');
   const [newGoal, setNewGoal] = useState<UserProfile['goal']>('lose');
   const [newDiet, setNewDiet] = useState<DietPlanId>('balanced_iranian');
+
+  // APK Export Config state
+  const [apkAppName, setApkAppName] = useState('تندیس‌یار');
+  const [apkPackageId, setApkPackageId] = useState('com.tandisyar.health');
+  const [apkVersion, setApkVersion] = useState('1.0.0');
+  const [apkWebUrl, setApkWebUrl] = useState(() =>
+    typeof window !== 'undefined' ? window.location.origin : 'https://tandisyar.app'
+  );
+  const [generatingZip, setGeneratingZip] = useState(false);
 
   const enrichedUsers = useMemo(() => {
     const todayIso = getLastNDates(1)[0];
@@ -161,24 +162,69 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store }) => {
     setShowAddUser(false);
   };
 
+  const handleDownloadApkKit = async () => {
+    setGeneratingZip(true);
+    try {
+      await generateAndroidApkKitZip(
+        {
+          appName: apkAppName.trim() || 'تندیس‌یار',
+          packageId: apkPackageId.trim() || 'com.tandisyar.health',
+          versionName: apkVersion.trim() || '1.0.0',
+          versionCode: 1,
+          webUrl: apkWebUrl.trim() || window.location.origin,
+        },
+        foods,
+        activities
+      );
+      pushToast(
+        'بسته کامل پروژه APK دانلود شد',
+        'فایل ZIP شامل تنظیمات Capacitor، TWA، AndroidManifest و ورک‌فلوی ساخت خودکار گیت‌هاب است.'
+      );
+    } finally {
+      setGeneratingZip(false);
+    }
+  };
+
   const statusLabel = (s: UserProfile['status']) =>
     s === 'active' ? 'فعال و منظم' : s === 'attention' ? 'نیازمند پیگیری' : 'متوقف‌شده';
 
   return (
     <div className="space-y-6">
-      <div><h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">پنل مدیریت کاربران</h1><p className="mt-1 text-xs text-slate-500">مدیریت کاربران، گزارش عملکرد و نگهداری اطلاعات</p></div>
+      {/* Header & Section Switch */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+            داشبورد مدیریتی و مرکز خروجی APK اندروید
+          </h1>
+          <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+            پایش متمرکز پیشرفت کاربران، مدیریت رژیم‌ها و تولید بسته آماده کامپایل APK
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1 rounded-xl bg-slate-200/70 p-1 self-start">
+          <button
+            type="button"
+            onClick={() => setSubSection('dashboard')}
+            className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[38px] ${
+              subSection === 'dashboard' ? 'bg-white text-[#0F766E] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            پنل مدیریت کاربران
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubSection('apk')}
+            className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[38px] ${
+              subSection === 'apk' ? 'bg-white text-[#0F766E] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            مرکز ساخت و دانلود APK
+          </button>
+        </div>
+      </div>
 
       {/* ADMIN MANAGEMENT DASHBOARD */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
-        <div><h2 className="font-bold text-slate-900">مدیریت و نگهداری اطلاعات</h2><p className="mt-1 text-xs text-slate-500">پشتیبان‌گیری و بازیابی داده‌های کاربران، رژیم‌ها و فعالیت‌ها</p></div>
-        <input ref={backupInputRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => { void importBackup(e.target.files?.[0]); e.currentTarget.value = ''; }} />
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={exportBackup} className="inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-xs font-bold text-white"><Download className="h-4 w-4"/>پشتیبان‌گیری</button>
-          <button type="button" onClick={() => backupInputRef.current?.click()} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700"><Upload className="h-4 w-4"/>بازیابی اطلاعات</button>
-          <button type="button" onClick={clearStoredData} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2.5 text-xs font-bold text-red-700"><Trash2 className="h-4 w-4"/>پاکسازی داده‌ها</button>
-        </div>
-      </section>
-
+      {subSection === 'dashboard' && (
         <div className="space-y-6">
           {/* KPI Strip */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -479,7 +525,121 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store }) => {
             </div>
           </div>
         </div>
-      
+      )}
+
+      {/* ANDROID APK BUILD & EXPORT STUDIO */}
+      {subSection === 'apk' && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* Configuration & Download Card */}
+            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 space-y-5">
+              <div className="flex items-start gap-3">
+                <Package className="h-6 w-6 text-[#0F766E] shrink-0 mt-0.5" />
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">تولید بسته پروژه و ساخت خودکار فایل APK اندروید</h2>
+                  <p className="mt-1 text-xs leading-6 text-slate-500">
+                    از آنجا که این محیط مبتنی بر وب است و ابزارهای کامپایل Android SDK/Gradle روی سرور آن وجود ندارد، این ابزار تمام فایل‌های پیکربندی بومی اندروید (Capacitor، TWA، AndroidManifest با مجوز حسگر گام‌شمار و اعلان، و اسکریپت کامپایل خودکار GitHub Actions) را همراه با دیتاست‌های JSON در یک فایل ZIP آماده دانلود تولید می‌کند.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">نام نمایشی اپلیکیشن در اندروید</label>
+                  <input
+                    type="text"
+                    value={apkAppName}
+                    onChange={(e) => setApkAppName(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-medium min-h-[44px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">شناسه بسته (Package ID)</label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={apkPackageId}
+                    onChange={(e) => setApkPackageId(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono-num min-h-[44px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">شماره نسخه (Version Name)</label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={apkVersion}
+                    onChange={(e) => setApkVersion(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono-num min-h-[44px]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">نشانی وب منتشرشده (برای TWA)</label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={apkWebUrl}
+                    onChange={(e) => setApkWebUrl(e.target.value)}
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-mono-num min-h-[44px]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
+                <button
+                  type="button"
+                  disabled={generatingZip}
+                  onClick={handleDownloadApkKit}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-5 py-3 text-sm font-bold text-white hover:bg-[#115E59] disabled:opacity-60 min-h-[48px]"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>{generatingZip ? 'در حال آماده‌سازی بسته...' : 'دانلود بسته کامل ساخت APK (ZIP)'}</span>
+                </button>
+                <a
+                  href={`https://www.pwabuilder.com/reportcard?site=${encodeURIComponent(apkWebUrl)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 min-h-[48px]"
+                >
+                  <ExternalLink className="h-4 w-4 text-[#0F766E]" />
+                  <span>ساخت آنلاین APK در PWABuilder</span>
+                </a>
+                <PWAInstallButton />
+              </div>
+            </div>
+
+            {/* 3-Step APK Release Checklist */}
+            <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+              <div className="flex items-center gap-2">
+                <Smartphone className="h-5 w-5 text-[#0F766E]" />
+                <h2 className="text-base font-bold text-slate-900">مسیرهای سریع دریافت فایل نصبی APK</h2>
+              </div>
+
+              <ol className="space-y-4 text-xs leading-6 text-slate-600">
+                <li className="border-b border-slate-100 pb-3.5">
+                  <p className="font-bold text-slate-900">۰۱. ساخت خودکار APK بدون Android Studio (GitHub Actions)</p>
+                  <p className="mt-1">
+                    فایل <span className="font-mono-num text-slate-800">.github/workflows/build-android-apk.yml</span> درون بسته ZIP را در مخزن گیت‌هاب قرار دهید تا گیت‌هاب به‌صورت ابری و رایگان فایل <span className="font-mono-num text-slate-800">app-debug.apk</span> را کامپایل و آماده دانلود کند.
+                  </p>
+                </li>
+                <li className="border-b border-slate-100 pb-3.5">
+                  <p className="font-bold text-slate-900">۰۲. بسته‌بندی امضاشده با PWABuilder / Bubblewrap</p>
+                  <p className="mt-1">
+                    اپ تندیس‌یار دارای <span className="font-mono-num text-slate-800">manifest.webmanifest</span> کامل، Service Worker آفلاین و آیکون‌های Maskable ۵۱۲×۵۱۲ است؛ با ورود آدرس وب در PWABuilder فایل APK/AAB آماده انتشار در کافه‌بازار یا گوگل‌پلی تولید می‌شود.
+                  </p>
+                </li>
+                <li>
+                  <p className="font-bold text-slate-900">۰۳. نصب مستقیم و تمام‌صفحه روی اندروید (هم‌اکنون)</p>
+                  <p className="mt-1">
+                    روی گوشی اندروید با مرورگر Chrome دکمه «نصب مستقیم روی گوشی» را بزنید تا اپ با آیکون اختصاصی، بدون نوار آدرس و با پشتیبانی آفلاین روی صفحه اصلی نصب شود.
+                  </p>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* User Drill-Down Modal */}
       {inspectedUser && (
         <div

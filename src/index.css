@@ -17,10 +17,9 @@
   }
 
   html {
-    font-family: 'Vazirmatn', 'Noto Sans Arabic', 'Noto Naskh Arabic UI', Tahoma, system-ui, sans-serif;
+    font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     direction: rtl;
     scroll-behavior: smooth;
-    text-size-adjust: 100%;
   }
 
   body {
@@ -28,20 +27,25 @@
     color: var(--foreground);
     font-feature-settings: "tnum" 1;
     overflow-x: hidden;
-    margin: 0;
   }
 }
 
-html, body, #root { min-height: 100%; }
-html, body { min-height: 100vh; }
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
 
-.tabular-nums { font-variant-numeric: tabular-nums; }
 .font-mono-num {
   font-family: 'IBM Plex Mono', 'Vazirmatn', monospace;
   font-variant-numeric: tabular-nums;
 }
-.pb-safe { padding-bottom: 0.5rem; }
-.text-balance { text-wrap: balance; }
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.text-balance {
+  text-wrap: balance;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -52,24 +56,11 @@ html, body { min-height: 100vh; }
 }
 
 @media print {
-  .no-print { display: none !important; }
-  body { background: #ffffff !important; color: #000000 !important; }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }
-
-/* Dark theme: colors only; native Android system bars remain outside the app viewport. */
-.dark body, .dark .app-shell { background: #0b1220 !important; color: #e5e7eb !important; }
-.dark header, .dark nav, .dark aside { background-color: #111c2e !important; }
-.dark footer { color: #94a3b8 !important; }
-.dark .bg-white { background-color: #111c2e !important; }
-.dark .bg-slate-50 { background-color: #172338 !important; }
-.dark .bg-slate-100 { background-color: #1e293b !important; }
-.dark .text-slate-900, .dark .text-slate-800 { color: #f1f5f9 !important; }
-.dark .text-slate-700, .dark .text-slate-600 { color: #cbd5e1 !important; }
-.dark .text-slate-500, .dark .text-slate-400 { color: #94a3b8 !important; }
-.dark .border-slate-100, .dark .border-slate-200 { border-color: #334155 !important; }
-.dark input, .dark select, .dark textarea {
-  background-color: #172338 !important;
-  color: #f1f5f9 !important;
-  border-color: #475569 !important;
-}
-.dark option { background: #172338; color: #f1f5f9; }
