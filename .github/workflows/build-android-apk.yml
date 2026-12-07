@@ -36,6 +36,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
+
       - name: Install web dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
@@ -51,7 +57,7 @@ jobs:
             npx cap add android
           fi
 
-      - name: Configure Android icon and disable edge-to-edge overlap
+      - name: Configure Android launcher icons
         shell: bash
         run: |
           LOGO="public/assets/aistudio/______ChatGPT_______________________95d51f9f.png"
@@ -68,9 +74,9 @@ jobs:
               if [ -d "$dir" ]; then
                 inner=$((fsize * 68 / 100))
                 if command -v convert >/dev/null 2>&1; then
-                  convert "$LOGO" -resize "${lsize}x${lsize}" "$dir/ic_launcher.png"
-                  convert "$LOGO" -resize "${lsize}x${lsize}" "$dir/ic_launcher_round.png"
-                  convert "$LOGO" -resize "${inner}x${inner}" -background none -gravity center -extent "${fsize}x${fsize}" "$dir/ic_launcher_foreground.png"
+                  convert "$LOGO" -resize "${lsize}x${lsize}" "$dir/ic_launcher.png" || cp "$LOGO" "$dir/ic_launcher.png"
+                  convert "$LOGO" -resize "${lsize}x${lsize}" "$dir/ic_launcher_round.png" || cp "$LOGO" "$dir/ic_launcher_round.png"
+                  convert "$LOGO" -resize "${inner}x${inner}" -background none -gravity center -extent "${fsize}x${fsize}" "$dir/ic_launcher_foreground.png" || cp "$LOGO" "$dir/ic_launcher_foreground.png"
                 else
                   cp "$LOGO" "$dir/ic_launcher.png"
                   cp "$LOGO" "$dir/ic_launcher_round.png"
@@ -79,30 +85,6 @@ jobs:
               fi
             done
           fi
-          node -e '
-            const fs = require("fs");
-            const varsPath = "android/variables.gradle";
-            let compileSdk = 35;
-            if (fs.existsSync(varsPath)) {
-              const vars = fs.readFileSync(varsPath, "utf8");
-              const m = vars.match(/compileSdkVersion\s*=\s*(\d+)/);
-              if (m) compileSdk = parseInt(m[1], 10);
-            }
-            const p = "android/app/src/main/res/values/styles.xml";
-            if (fs.existsSync(p)) {
-              let xml = fs.readFileSync(p, "utf8");
-              if (!xml.includes("android:fitsSystemWindows")) {
-                const optOut = compileSdk >= 35
-                  ? "\n        <item name=\"android:windowOptOutEdgeToEdgeEnforcement\">true</item>"
-                  : "";
-                xml = xml.replace(
-                  /<style name="AppTheme\.NoActionBar"[^>]*>/,
-                  (m) => m + optOut + "\n        <item name=\"android:fitsSystemWindows\">true</item>"
-                );
-                fs.writeFileSync(p, xml, "utf8");
-              }
-            }
-          '
 
       - name: Sync web assets to Android
         run: npx cap sync android
