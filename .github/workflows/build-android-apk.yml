@@ -36,11 +36,19 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
+      - name: Set up Android SDK & licenses
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDK_MGR="$(command -v sdkmanager || find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n1 || true)"
+          if [ -n "$SDK_MGR" ]; then
+            yes | "$SDK_MGR" --licenses >/dev/null 2>&1 || true
+            "$SDK_MGR" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          fi
 
       - name: Install web dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
@@ -74,9 +82,9 @@ jobs:
               if [ -d "$dir" ]; then
                 inner=$((fsize * 68 / 100))
                 if command -v convert >/dev/null 2>&1; then
-                  convert "$LOGO" -resize "${lsize}x${lsize}" "$dir/ic_launcher.png" || cp "$LOGO" "$dir/ic_launcher.png"
-                  convert "$LOGO" -resize "${lsize}x${lsize}" "$dir/ic_launcher_round.png" || cp "$LOGO" "$dir/ic_launcher_round.png"
-                  convert "$LOGO" -resize "${inner}x${inner}" -background none -gravity center -extent "${fsize}x${fsize}" "$dir/ic_launcher_foreground.png" || cp "$LOGO" "$dir/ic_launcher_foreground.png"
+                  convert "$LOGO" -strip -resize "${lsize}x${lsize}" "PNG32:$dir/ic_launcher.png" || cp "$LOGO" "$dir/ic_launcher.png"
+                  convert "$LOGO" -strip -resize "${lsize}x${lsize}" "PNG32:$dir/ic_launcher_round.png" || cp "$LOGO" "$dir/ic_launcher_round.png"
+                  convert "$LOGO" -strip -resize "${inner}x${inner}" -background none -gravity center -extent "${fsize}x${fsize}" "PNG32:$dir/ic_launcher_foreground.png" || cp "$LOGO" "$dir/ic_launcher_foreground.png"
                 else
                   cp "$LOGO" "$dir/ic_launcher.png"
                   cp "$LOGO" "$dir/ic_launcher_round.png"
@@ -93,7 +101,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
