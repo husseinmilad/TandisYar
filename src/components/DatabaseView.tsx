@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Calculator, Database, ExternalLink, Flame, Plus, Search, Utensils } from 'lucide-react';
+import { Calculator, Database, ExternalLink, Flame, Plus, Search, Utensils, Pencil, Trash2, X } from 'lucide-react';
 import { AppStore } from '../store/useAppStore';
 import { FOOD_CATEGORY_LABELS, GITHUB_DATA_SOURCES } from '../data/foods';
 import { ACTIVITY_CATEGORY_LABELS, calculateCaloriesBurned } from '../data/activities';
-import { ActivityCategory, FoodCategory, MealType } from '../types/app';
+import { ActivityCategory, ActivityItem, FoodCategory, FoodItem, MealType } from '../types/app';
 import { formatNumFa, MEAL_TYPE_LABELS, toFa } from '../utils/format';
 
 interface DatabaseViewProps {
@@ -11,7 +11,7 @@ interface DatabaseViewProps {
 }
 
 export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
-  const { foods, activities, activeUser, logMeal, logActivity, addCustomFood, addCustomActivity } = store;
+  const { foods, activities, activeUser, logMeal, logActivity, addCustomFood, addCustomActivity, updateFood, deleteFood, updateActivity, deleteActivityFromDatabase } = store;
 
   const [section, setSection] = useState<'foods' | 'activities' | 'sources'>('foods');
   const [search, setSearch] = useState('');
@@ -40,6 +40,85 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
   const [newActCat, setNewActCat] = useState<ActivityCategory>('running_walking');
   const [newActMet, setNewActMet] = useState('6.0');
   const [newActIntensity, setNewActIntensity] = useState<'کم' | 'متوسط' | 'زیاد'>('متوسط');
+  const [editingFood, setEditingFood] = useState<FoodItem | null>(null);
+  const [foodEditFa, setFoodEditFa] = useState('');
+  const [foodEditEn, setFoodEditEn] = useState('');
+  const [foodEditCategory, setFoodEditCategory] = useState<FoodCategory>('iranian');
+  const [foodEditCalories, setFoodEditCalories] = useState('100');
+  const [foodEditProtein, setFoodEditProtein] = useState('0');
+  const [foodEditCarbs, setFoodEditCarbs] = useState('0');
+  const [foodEditFat, setFoodEditFat] = useState('0');
+  const [foodEditFiber, setFoodEditFiber] = useState('0');
+  const [foodEditServings, setFoodEditServings] = useState('');
+  const [editingActivity, setEditingActivity] = useState<ActivityItem | null>(null);
+  const [activityEditFa, setActivityEditFa] = useState('');
+  const [activityEditEn, setActivityEditEn] = useState('');
+  const [activityEditCode, setActivityEditCode] = useState('');
+  const [activityEditCategory, setActivityEditCategory] = useState<ActivityCategory>('running_walking');
+  const [activityEditMet, setActivityEditMet] = useState('3');
+  const [activityEditIntensity, setActivityEditIntensity] = useState<'کم' | 'متوسط' | 'زیاد'>('متوسط');
+  const [activityEditDescription, setActivityEditDescription] = useState('');
+
+
+  const beginEditFood = (food: FoodItem) => {
+    setEditingFood(food);
+    setFoodEditFa(food.nameFa);
+    setFoodEditEn(food.nameEn);
+    setFoodEditCategory(food.category);
+    setFoodEditCalories(String(food.caloriesPer100g));
+    setFoodEditProtein(String(food.proteinPer100g));
+    setFoodEditCarbs(String(food.carbsPer100g));
+    setFoodEditFat(String(food.fatPer100g));
+    setFoodEditFiber(String(food.fiberPer100g));
+    setFoodEditServings(food.servings.map((serving) => `${serving.label}=${serving.grams}`).join('\n'));
+  };
+
+  const saveFoodEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingFood || !foodEditFa.trim()) return;
+    const servings = foodEditServings.split('\n').map((line) => {
+      const [label, gramsText] = line.split('=');
+      return { label: (label || '').trim(), grams: Number(gramsText) };
+    }).filter((item) => item.label && Number.isFinite(item.grams) && item.grams > 0);
+    updateFood(editingFood.id, {
+      nameFa: foodEditFa.trim(),
+      nameEn: foodEditEn.trim() || foodEditFa.trim(),
+      category: foodEditCategory,
+      caloriesPer100g: Math.max(0, Number(foodEditCalories) || 0),
+      proteinPer100g: Math.max(0, Number(foodEditProtein) || 0),
+      carbsPer100g: Math.max(0, Number(foodEditCarbs) || 0),
+      fatPer100g: Math.max(0, Number(foodEditFat) || 0),
+      fiberPer100g: Math.max(0, Number(foodEditFiber) || 0),
+      servings: servings.length ? servings : [{ label: '۱۰۰ گرم', grams: 100 }],
+    });
+    setEditingFood(null);
+  };
+
+  const beginEditActivity = (activity: ActivityItem) => {
+    setEditingActivity(activity);
+    setActivityEditFa(activity.nameFa);
+    setActivityEditEn(activity.nameEn);
+    setActivityEditCode(activity.code);
+    setActivityEditCategory(activity.category);
+    setActivityEditMet(String(activity.met));
+    setActivityEditIntensity(activity.intensity);
+    setActivityEditDescription(activity.descriptionFa);
+  };
+
+  const saveActivityEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingActivity || !activityEditFa.trim()) return;
+    updateActivity(editingActivity.id, {
+      nameFa: activityEditFa.trim(),
+      nameEn: activityEditEn.trim() || activityEditFa.trim(),
+      code: activityEditCode.trim(),
+      category: activityEditCategory,
+      met: Math.max(0.5, Number(activityEditMet) || 1),
+      intensity: activityEditIntensity,
+      descriptionFa: activityEditDescription.trim(),
+    });
+    setEditingActivity(null);
+  };
 
   const filteredFoods = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -406,6 +485,9 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                       <td className="px-4 py-3 text-slate-700 dark:text-slate-300 tabular-nums">{toFa(food.carbsPer100g)} گرم</td>
                       <td className="px-4 py-3 text-slate-700 dark:text-slate-300 tabular-nums">{toFa(food.fatPer100g)} گرم</td>
                       <td className="px-5 py-3 text-left">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        <button type="button" onClick={() => beginEditFood(food)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"><Pencil className="h-3.5 w-3.5" /><span>ویرایش</span></button>
+                        <button type="button" onClick={() => { if (window.confirm(`خوراکی «${food.nameFa}» از بانک حذف شود؟`)) deleteFood(food.id); }} className="inline-flex items-center gap-1 rounded-lg border border-red-200 dark:border-red-900/70 px-2.5 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"><Trash2 className="h-3.5 w-3.5" /><span>حذف</span></button>
                         <button
                           type="button"
                           onClick={() => logMeal(food, calcMealType, defaultServing.label, defaultServing.grams, 1)}
@@ -414,6 +496,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                           <Utensils className="h-3.5 w-3.5" />
                           <span>ثبت در {MEAL_TYPE_LABELS[calcMealType]}</span>
                         </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -462,6 +545,9 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                         {formatNumFa(kcal)} کیلوکالری
                       </td>
                       <td className="px-5 py-3 text-left">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        <button type="button" onClick={() => beginEditActivity(act)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"><Pencil className="h-3.5 w-3.5" /><span>ویرایش</span></button>
+                        <button type="button" onClick={() => { if (window.confirm(`فعالیت «${act.nameFa}» از بانک حذف شود؟`)) deleteActivityFromDatabase(act.id); }} className="inline-flex items-center gap-1 rounded-lg border border-red-200 dark:border-red-900/70 px-2.5 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"><Trash2 className="h-3.5 w-3.5" /><span>حذف</span></button>
                         <button
                           type="button"
                           onClick={() => logActivity(act, calcDuration, 'manual')}
@@ -470,6 +556,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                           <Flame className="h-3.5 w-3.5" />
                           <span>ثبت ({toFa(calcDuration)} دقیقه)</span>
                         </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -480,6 +567,46 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
           {filteredActivities.length === 0 && (
             <p className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">هیچ فعالیت ورزشی مطابق جستجوی شما یافت نشد.</p>
           )}
+        </div>
+      )}
+
+      {editingFood && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-4" onClick={() => setEditingFood(null)}>
+          <form onSubmit={saveFoodEdit} onClick={(e) => e.stopPropagation()} className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex items-center justify-between"><h3 className="font-extrabold text-slate-900 dark:text-slate-100">ویرایش خوراکی و ارزش غذایی</h3><button type="button" onClick={() => setEditingFood(null)}><X className="h-4 w-4" /></button></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="text-xs font-semibold">نام فارسی<input value={foodEditFa} onChange={(e) => setFoodEditFa(e.target.value)} required className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">نام انگلیسی<input value={foodEditEn} onChange={(e) => setFoodEditEn(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">دسته‌بندی<select value={foodEditCategory} onChange={(e) => setFoodEditCategory(e.target.value as FoodCategory)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5">{Object.entries(FOOD_CATEGORY_LABELS).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+              <label className="text-xs font-semibold">کالری در ۱۰۰ گرم<input type="number" min="0" step="0.1" value={foodEditCalories} onChange={(e) => setFoodEditCalories(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">پروتئین (گرم)<input type="number" min="0" step="0.1" value={foodEditProtein} onChange={(e) => setFoodEditProtein(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">کربوهیدرات (گرم)<input type="number" min="0" step="0.1" value={foodEditCarbs} onChange={(e) => setFoodEditCarbs(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">چربی (گرم)<input type="number" min="0" step="0.1" value={foodEditFat} onChange={(e) => setFoodEditFat(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">فیبر (گرم)<input type="number" min="0" step="0.1" value={foodEditFiber} onChange={(e) => setFoodEditFiber(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+            </div>
+            <label className="block text-xs font-semibold">واحدهای مصرف (هر خط با قالب «نام واحد=گرم»)
+              <textarea rows={4} value={foodEditServings} onChange={(e) => setFoodEditServings(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" placeholder="یک کفگیر=۶۵" />
+            </label>
+            <div className="flex gap-2"><button type="submit" className="flex-1 rounded-xl bg-[#0F766E] p-2.5 text-sm font-bold text-white">ذخیره خوراکی</button><button type="button" onClick={() => setEditingFood(null)} className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 text-sm">انصراف</button></div>
+          </form>
+        </div>
+      )}
+
+      {editingActivity && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-4" onClick={() => setEditingActivity(null)}>
+          <form onSubmit={saveActivityEdit} onClick={(e) => e.stopPropagation()} className="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 p-5 space-y-3">
+            <div className="flex items-center justify-between"><h3 className="font-extrabold text-slate-900 dark:text-slate-100">ویرایش ورزش و فعالیت</h3><button type="button" onClick={() => setEditingActivity(null)}><X className="h-4 w-4" /></button></div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="text-xs font-semibold">نام فارسی<input value={activityEditFa} onChange={(e) => setActivityEditFa(e.target.value)} required className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">نام انگلیسی<input value={activityEditEn} onChange={(e) => setActivityEditEn(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">کد فعالیت<input value={activityEditCode} onChange={(e) => setActivityEditCode(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">دسته‌بندی<select value={activityEditCategory} onChange={(e) => setActivityEditCategory(e.target.value as ActivityCategory)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5">{Object.entries(ACTIVITY_CATEGORY_LABELS).map(([key,label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+              <label className="text-xs font-semibold">ضریب MET<input type="number" min="0.5" max="25" step="0.1" value={activityEditMet} onChange={(e) => setActivityEditMet(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">شدت<select value={activityEditIntensity} onChange={(e) => setActivityEditIntensity(e.target.value as 'کم' | 'متوسط' | 'زیاد')} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5"><option value="کم">کم</option><option value="متوسط">متوسط</option><option value="زیاد">زیاد</option></select></label>
+            </div>
+            <label className="block text-xs font-semibold">توضیحات<textarea rows={2} value={activityEditDescription} onChange={(e) => setActivityEditDescription(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+            <div className="flex gap-2"><button type="submit" className="flex-1 rounded-xl bg-[#EA580C] p-2.5 text-sm font-bold text-white">ذخیره فعالیت</button><button type="button" onClick={() => setEditingActivity(null)} className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 text-sm">انصراف</button></div>
+          </form>
         </div>
       )}
 
