@@ -1,0 +1,538 @@
+import React, { useState } from 'react';
+import {
+  Activity,
+  Droplets,
+  Flame,
+  Footprints,
+  Plus,
+  Scale,
+  Trash2,
+  Utensils,
+} from 'lucide-react';
+import { AppStore } from '../store/useAppStore';
+import { DIET_PLANS } from '../data/dietPlans';
+import {
+  calculateBMI,
+  calculateBMR,
+  calculateDailyCalorieTarget,
+  calculateTDEE,
+  getLastNDates,
+} from '../data/seedUsers';
+import {
+  formatDecimalFa,
+  formatNumFa,
+  formatPersianDateShort,
+  formatPersianFullDate,
+  getDailyTotals,
+  MEAL_TYPE_LABELS,
+  toFa,
+} from '../utils/format';
+import { MealType } from '../types/app';
+
+const HERO_NUTRITION_IMG = '/src/assets/images/hero_persian_nutrition_1796626590215.jpg';
+
+interface TodayViewProps {
+  store: AppStore;
+  onOpenQuickMeal: (mealType?: MealType) => void;
+  onOpenQuickActivity: () => void;
+  onGoToAutoTracker: () => void;
+}
+
+export const TodayView: React.FC<TodayViewProps> = ({
+  store,
+  onOpenQuickMeal,
+  onOpenQuickActivity,
+  onGoToAutoTracker,
+}) => {
+  const { activeUser, activeLog, selectedDate, setSelectedDate, updateWater, updateDailyWeight, deleteMeal, deleteActivity } = store;
+  const [imgFailed, setImgFailed] = useState(false);
+  const [weightInput, setWeightInput] = useState(String(activeLog.weightKg ?? activeUser.weightKg));
+  const [editingWeight, setEditingWeight] = useState(false);
+
+  const recentDates = getLastNDates(7);
+  const totals = getDailyTotals(activeLog);
+  const dailyTarget = calculateDailyCalorieTarget(activeUser);
+  const bmr = calculateBMR(activeUser);
+  const tdee = calculateTDEE(activeUser);
+  const bmi = calculateBMI(activeUser.weightKg, activeUser.heightCm);
+  const remaining = dailyTarget - totals.netCalories;
+  const progressRatio = Math.min(1, totals.netCalories / Math.max(1, dailyTarget));
+
+  const currentDiet = DIET_PLANS.find((d) => d.id === activeUser.dietPlanId) ?? DIET_PLANS[0];
+  const targetProteinG = Math.round((dailyTarget * (currentDiet.macroSplit.proteinPct / 100)) / 4);
+  const targetCarbsG = Math.round((dailyTarget * (currentDiet.macroSplit.carbsPct / 100)) / 4);
+  const targetFatG = Math.round((dailyTarget * (currentDiet.macroSplit.fatPct / 100)) / 9);
+
+  const ringRadius = 62;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - progressRatio);
+
+  const mealsByType: Record<MealType, typeof activeLog.meals> = {
+    breakfast: activeLog.meals.filter((m) => m.mealType === 'breakfast'),
+    lunch: activeLog.meals.filter((m) => m.mealType === 'lunch'),
+    dinner: activeLog.meals.filter((m) => m.mealType === 'dinner'),
+    snack: activeLog.meals.filter((m) => m.mealType === 'snack'),
+  };
+
+  const handleSaveWeight = (e: React.FormEvent) => {
+    e.preventDefault();
+    const num = parseFloat(weightInput);
+    if (!Number.isNaN(num)) {
+      updateDailyWeight(num);
+      setEditingWeight(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Horizontal 7-Day Date Selector */}
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl text-balance">
+            سلام، {activeUser.name}
+          </h1>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+            {formatPersianFullDate(selectedDate)} · {currentDiet.nameFa} · شاخص توده بدنی {formatDecimalFa(bmi)}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+          {recentDates.map((iso) => {
+            const { weekday, dayMonth } = formatPersianDateShort(iso);
+            const active = iso === selectedDate;
+            return (
+              <button
+                key={iso}
+                type="button"
+                onClick={() => setSelectedDate(iso)}
+                className={`flex min-w-[68px] flex-col items-center justify-center rounded-xl px-2.5 py-2 text-xs transition-colors shrink-0 min-h-[52px] ${
+                  active
+                    ? 'bg-[#0F766E] text-white font-bold'
+                    : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300'
+                }`}
+              >
+                <span className="text-[11px] opacity-85">{weekday}</span>
+                <span className="mt-0.5 tabular-nums whitespace-nowrap">{dayMonth}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Primary Hero Calorie Balance Split */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col justify-between gap-6">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-5">
+              <div className="relative flex h-36 w-36 shrink-0 items-center justify-center">
+                <svg className="h-36 w-36 -rotate-90" viewBox="0 0 148 148">
+                  <circle
+                    cx="74"
+                    cy="74"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="#E2E8F0"
+                    strokeWidth="11"
+                  />
+                  <circle
+                    cx="74"
+                    cy="74"
+                    r={ringRadius}
+                    fill="none"
+                    stroke={remaining < 0 ? '#DC2626' : '#0F766E'}
+                    strokeWidth="11"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    className="transition-[stroke-dashoffset] duration-300"
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span
+                    className={`text-2xl font-extrabold tabular-nums ${
+                      remaining < 0 ? 'text-red-600' : 'text-slate-900'
+                    }`}
+                  >
+                    {formatNumFa(Math.abs(remaining))}
+                  </span>
+                  <span className="text-[11px] font-medium text-slate-500">
+                    {remaining < 0 ? 'مازاد کالری' : 'کالری باقیمانده'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <p className="text-xs font-medium text-slate-500">هدف کالری روزانه (بر پایه TDEE)</p>
+                  <p className="text-xl font-extrabold text-slate-900 tabular-nums">
+                    {formatNumFa(dailyTarget)} <span className="text-xs font-medium text-slate-500">کیلوکالری</span>
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 tabular-nums">
+                  <span>دریافتی: <strong className="text-[#0F766E]">{formatNumFa(totals.caloriesIn)}</strong></span>
+                  <span aria-hidden="true">·</span>
+                  <span>سوزانده‌شده: <strong className="text-[#EA580C]">{formatNumFa(totals.caloriesBurned)}</strong></span>
+                  <span aria-hidden="true">·</span>
+                  <span>خالص: <strong className="text-slate-900">{formatNumFa(totals.netCalories)}</strong></span>
+                </div>
+                <p className="text-[11px] text-slate-400 tabular-nums">
+                  متابولیسم پایه (BMR): {formatNumFa(bmr)} · مصرف کل روزانه (TDEE): {formatNumFa(tdee)} کیلوکالری
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Macros Progress Bars */}
+          <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-5">
+            {[
+              { label: 'پروتئین', current: totals.protein, target: targetProteinG, bar: 'bg-[#0F766E]' },
+              { label: 'کربوهیدرات', current: totals.carbs, target: targetCarbsG, bar: 'bg-sky-600' },
+              { label: 'چربی سالم', current: totals.fat, target: targetFatG, bar: 'bg-amber-500' },
+            ].map((macro) => {
+              const pct = Math.min(100, Math.round((macro.current / Math.max(1, macro.target)) * 100));
+              return (
+                <div key={macro.label} className="space-y-1.5">
+                  <div className="flex items-baseline justify-between text-xs">
+                    <span className="font-semibold text-slate-700">{macro.label}</span>
+                    <span className="text-slate-500 tabular-nums">
+                      {formatDecimalFa(macro.current, 0)} / {formatNumFa(macro.target)} گرم
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className={`h-full rounded-full ${macro.bar}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => onOpenQuickMeal('lunch')}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59] transition-colors min-h-[44px] whitespace-nowrap"
+            >
+              <Plus className="h-4 w-4" />
+              <span>ثبت غذا</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenQuickActivity}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors min-h-[44px] whitespace-nowrap"
+            >
+              <Flame className="h-4 w-4 text-[#EA580C]" />
+              <span>ثبت ورزش</span>
+            </button>
+            <button
+              type="button"
+              onClick={onGoToAutoTracker}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors min-h-[44px] whitespace-nowrap"
+            >
+              <Activity className="h-4 w-4 text-[#0F766E]" />
+              <span>ردیابی خودکار</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Right Editorial Feature Card */}
+        <div className="lg:col-span-5 relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 min-h-[240px]">
+          {!imgFailed ? (
+            <img
+              src={HERO_NUTRITION_IMG}
+              alt="بشقاب تغذیه سالم ایرانی شامل جوجه‌کباب زعفرانی، سبزی‌پلو و ماست و خیار"
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="h-full w-full bg-gradient-to-br from-[#0F766E] to-[#115E59]" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent flex flex-col justify-end p-6 text-white">
+            <p className="text-xs font-medium text-emerald-200">
+              پیشنهاد هوشمند تغذیه · {currentDiet.nameFa}
+            </p>
+            <h2 className="mt-1 text-lg font-bold leading-snug text-balance">
+              توازن کالری امروز با غذاهای اصیل ایرانی و ردیابی علمی MET
+            </h2>
+            <p className="mt-1.5 text-xs leading-5 text-slate-200">
+              فیبر دریافتی امروز: {formatDecimalFa(totals.fiber)} گرم · فعالیت ثبت‌شده: {formatNumFa(totals.activeMinutes)} دقیقه
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 3-Column Utility Strip: Water, Steps, Weight */}
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {/* Water Tracker */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-sky-700">
+              <Droplets className="h-4 w-4" />
+              <span>مصرف آب روزانه</span>
+            </div>
+            <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+              {formatNumFa(totals.waterGlasses)}{' '}
+              <span className="text-xs font-medium text-slate-500">از {formatNumFa(activeUser.waterGoalGlasses)} لیوان</span>
+            </p>
+            <p className="text-xs text-slate-500 tabular-nums">
+              معادل {formatDecimalFa(totals.waterGlasses * 0.25, 2)} لیتر آب
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => updateWater(-1)}
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-lg font-bold text-slate-700 hover:bg-slate-50"
+              aria-label="کاهش یک لیوان آب"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              onClick={() => updateWater(1)}
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-600 text-lg font-bold text-white hover:bg-sky-700"
+              aria-label="افزودن یک لیوان آب"
+            >
+              +
+            </button>
+          </div>
+        </div>
+
+        {/* Daily Steps */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex items-center justify-between gap-4">
+          <div className="space-y-1 flex-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#0F766E]">
+              <Footprints className="h-4 w-4" />
+              <span>گام‌های ثبت‌شده</span>
+            </div>
+            <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+              {formatNumFa(totals.steps)}{' '}
+              <span className="text-xs font-medium text-slate-500">از {formatNumFa(activeUser.dailyStepGoal)} گام</span>
+            </p>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-[#0F766E]"
+                style={{ width: `${Math.min(100, Math.round((totals.steps / Math.max(1, activeUser.dailyStepGoal)) * 100))}%` }}
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onGoToAutoTracker}
+            className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap min-h-[42px]"
+          >
+            گام‌شمار
+          </button>
+        </div>
+
+        {/* Daily Weight */}
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <Scale className="h-4 w-4 text-[#0F766E]" />
+              <span>وزن ثبت‌شده</span>
+            </div>
+            {editingWeight ? (
+              <form onSubmit={handleSaveWeight} className="flex items-center gap-2 pt-1">
+                <input
+                  type="number"
+                  step="0.1"
+                  min="30"
+                  max="220"
+                  value={weightInput}
+                  onChange={(e) => setWeightInput(e.target.value)}
+                  className="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-slate-900 tabular-nums"
+                />
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white"
+                >
+                  ذخیره
+                </button>
+              </form>
+            ) : (
+              <>
+                <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                  {formatDecimalFa(activeLog.weightKg ?? activeUser.weightKg)}{' '}
+                  <span className="text-xs font-medium text-slate-500">کیلوگرم</span>
+                </p>
+                <p className="text-xs text-slate-500 tabular-nums">
+                  هدف: {formatDecimalFa(activeUser.targetWeightKg)} کیلوگرم
+                </p>
+              </>
+            )}
+          </div>
+          {!editingWeight && (
+            <button
+              type="button"
+              onClick={() => {
+                setWeightInput(String(activeLog.weightKg ?? activeUser.weightKg));
+                setEditingWeight(true);
+              }}
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap min-h-[42px]"
+            >
+              ثبت وزن
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Meals & Activities Split */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Meals Log */}
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white overflow-hidden">
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+            <div className="flex items-center gap-2">
+              <Utensils className="h-4 w-4 text-[#0F766E]" />
+              <h2 className="text-base font-bold text-slate-900">وعده‌های غذایی امروز</h2>
+            </div>
+            <span className="text-xs font-semibold text-slate-500 tabular-nums">
+              مجموع {formatNumFa(totals.caloriesIn)} کیلوکالری
+            </span>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {(['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).map((mt) => {
+              const items = mealsByType[mt];
+              const subKcal = items.reduce((s, m) => s + m.calories, 0);
+              return (
+                <div key={mt} className="p-5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm font-bold text-slate-900">{MEAL_TYPE_LABELS[mt]}</h3>
+                      <span className="text-xs text-slate-400 tabular-nums">
+                        · {formatNumFa(subKcal)} کیلوکالری
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenQuickMeal(mt)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:text-[#115E59] py-1.5 px-2.5 rounded-lg hover:bg-[#0F766E]/5"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>افزودن</span>
+                    </button>
+                  </div>
+
+                  {items.length > 0 ? (
+                    <ul className="mt-3 divide-y divide-slate-100">
+                      {items.map((meal) => (
+                        <li key={meal.id} className="flex items-center justify-between py-2.5 gap-3">
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-slate-800 truncate">{meal.foodName}</p>
+                            <p className="text-xs text-slate-500 tabular-nums">
+                              {toFa(meal.quantity)} × {meal.unitLabel} · پروتئین {toFa(meal.protein)} گرم · کربوهیدرات {toFa(meal.carbs)} گرم · ساعت {toFa(meal.timestamp)}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-sm font-bold text-slate-900 tabular-nums">
+                              {formatNumFa(meal.calories)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => deleteMeal(meal.id)}
+                              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                              aria-label="حذف وعده"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-xs text-slate-400">موردی برای {MEAL_TYPE_LABELS[mt]} ثبت نشده است.</p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Activities Log */}
+        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+            <div className="flex items-center gap-2">
+              <Flame className="h-4 w-4 text-[#EA580C]" />
+              <h2 className="text-base font-bold text-slate-900">فعالیت‌ها و کالری‌سوزی</h2>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenQuickActivity}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#EA580C] hover:text-[#C2410C] py-1.5 px-2.5 rounded-lg hover:bg-orange-50"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>ثبت فعالیت</span>
+            </button>
+          </div>
+
+          <div className="flex-1 p-5">
+            {activeLog.activities.length > 0 ? (
+              <ul className="divide-y divide-slate-100">
+                {activeLog.activities.map((act) => {
+                  const srcLabel =
+                    act.source === 'auto_sensor'
+                      ? 'ثبت خودکار حسگر'
+                      : act.source === 'auto_timer'
+                        ? 'ثبت خودکار تایمر'
+                        : act.source === 'auto_routine'
+                          ? 'ثبت خودکار روتین'
+                          : 'ثبت دستی';
+                  return (
+                    <li key={act.id} className="flex items-center justify-between py-3 gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 truncate">{act.activityName}</p>
+                        <p className="text-xs text-slate-500 tabular-nums mt-0.5">
+                          {formatNumFa(act.durationMinutes)} دقیقه · MET {toFa(act.met)} · {srcLabel} · {toFa(act.timestamp)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="text-left">
+                          <span className="text-sm font-extrabold text-[#EA580C] tabular-nums">
+                            −{formatNumFa(act.caloriesBurned)}
+                          </span>
+                          <span className="block text-[10px] text-slate-400">کیلوکالری</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => deleteActivity(act.id)}
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                          aria-label="حذف فعالیت"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="py-10 text-center space-y-3">
+                <p className="text-sm font-semibold text-slate-700">هنوز فعالیتی برای امروز ثبت نشده است</p>
+                <p className="text-xs text-slate-500">
+                  می‌توانید به‌صورت دستی ورزش اضافه کنید یا ردیاب خودکار گام و تمرین را روشن نمایید.
+                </p>
+                <div className="flex items-center justify-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={onOpenQuickActivity}
+                    className="rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C2410C]"
+                  >
+                    ثبت دستی ورزش
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onGoToAutoTracker}
+                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    ردیاب خودکار
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
