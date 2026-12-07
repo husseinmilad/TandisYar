@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -7,6 +7,8 @@ import {
   Plus,
   ShieldCheck,
   X,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { AppTab, MealType } from './types/app';
 import { useAppStore } from './store/useAppStore';
@@ -16,42 +18,42 @@ import { AutoTrackerView } from './components/AutoTrackerView';
 import { DietAnalyticsView } from './components/DietAnalyticsView';
 import { AdminApkView } from './components/AdminApkView';
 import { QuickLogModal } from './components/QuickLogModal';
-import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
+import { OfflineIndicator } from './components/PWAInstallButton';
 
-const APP_ICON_IMG = '/src/assets/images/app_icon_mark_1796626591623.jpg';
+const APP_ICON_IMG = '/health-logo.jpg';
 
 const NAV_ITEMS: { id: AppTab; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'داشبورد روزانه', shortLabel: 'امروز', icon: LayoutDashboard },
   { id: 'database', label: 'بانک غذا و ورزش', shortLabel: 'کالری‌ها', icon: Database },
   { id: 'tracker', label: 'ردیاب خودکار', shortLabel: 'خودکار', icon: Activity },
   { id: 'diet', label: 'رژیم و نمودارها', shortLabel: 'رژیم', icon: BarChart3 },
-  { id: 'admin', label: 'مدیریت و APK', shortLabel: 'مدیریت', icon: ShieldCheck },
+  { id: 'admin', label: 'مدیریت کاربران', shortLabel: 'مدیریت', icon: ShieldCheck },
 ];
 
 export default function App() {
   const store = useAppStore();
   const [activeTab, setActiveTab] = useState<AppTab>('today');
-  const [adminInitialSection, setAdminInitialSection] = useState<'dashboard' | 'apk'>('dashboard');
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('salamat-hamrah-theme') === 'dark');
   const [quickModal, setQuickModal] = useState<{ open: boolean; mode: 'meal' | 'activity'; mealType?: MealType }>({
     open: false,
     mode: 'meal',
   });
   const [iconFailed, setIconFailed] = useState(false);
 
-  const openApkStudio = () => {
-    setAdminInitialSection('apk');
-    setActiveTab('admin');
-  };
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    localStorage.setItem('salamat-hamrah-theme', darkMode ? 'dark' : 'light');
+  }, [darkMode]);
 
   return (
-    <div className="min-h-screen bg-[#F6F8F7] text-[#0F172A] flex">
+    <div className="app-shell min-h-screen bg-[#F6F8F7] text-[#0F172A] flex">
       {/* Desktop Right-Side RTL Sidebar */}
       <aside className="hidden lg:flex lg:w-[260px] lg:shrink-0 lg:flex-col border-l border-slate-200 bg-white sticky top-0 h-screen no-print">
         <div className="flex items-center gap-3 border-b border-slate-200 px-5 h-16">
           {!iconFailed ? (
             <img
               src={APP_ICON_IMG}
-              alt="نشان تندیس‌یار"
+              alt="نشان سلامت همراه"
               referrerPolicy="no-referrer"
               onError={() => setIconFailed(true)}
               className="h-9 w-9 rounded-xl object-cover shrink-0"
@@ -61,7 +63,7 @@ export default function App() {
               ت
             </div>
           )}
-          <span className="text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">تندیس‌یار</span>
+          <span className="text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">سلامت همراه</span>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1">
@@ -73,7 +75,6 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  if (item.id === 'admin') setAdminInitialSection('dashboard');
                   setActiveTab(item.id);
                 }}
                 className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors min-h-[44px] whitespace-nowrap ${
@@ -105,7 +106,7 @@ export default function App() {
               ))}
             </select>
           </div>
-          <PWAInstallButton onOpenApkStudio={openApkStudio} />
+
         </div>
       </aside>
 
@@ -114,7 +115,7 @@ export default function App() {
         {/* Clean 3-Zone Top Bar */}
         <header className="sticky top-0 z-30 h-14 border-b border-slate-200 bg-white/95 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="text-base font-extrabold text-slate-900 lg:hidden whitespace-nowrap">تندیس‌یار</span>
+            <span className="text-base font-extrabold text-slate-900 lg:hidden whitespace-nowrap">سلامت همراه</span>
             <span className="hidden lg:inline text-sm font-semibold text-slate-700 whitespace-nowrap">
               {NAV_ITEMS.find((i) => i.id === activeTab)?.label}
             </span>
@@ -122,8 +123,11 @@ export default function App() {
 
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="lg:hidden">
-              <PWAInstallButton onOpenApkStudio={openApkStudio} compact />
+
             </div>
+            <button type="button" onClick={() => setDarkMode((v) => !v)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label={darkMode ? 'فعال‌کردن تم روشن' : 'فعال‌کردن تم تاریک'}>
+              {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             <button
               type="button"
               onClick={() => setQuickModal({ open: true, mode: 'meal', mealType: 'lunch' })}
@@ -153,11 +157,7 @@ export default function App() {
           {activeTab === 'diet' && <DietAnalyticsView store={store} />}
 
           {activeTab === 'admin' && (
-            <AdminApkView
-              key={adminInitialSection}
-              store={store}
-              initialSubSection={adminInitialSection}
-            />
+            <AdminApkView store={store} />
           )}
         </main>
       </div>
