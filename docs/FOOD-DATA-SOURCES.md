@@ -7,7 +7,7 @@
 ### USDA FoodData Central
 - صفحه دانلود: https://fdc.nal.usda.gov/download-datasets/
 - راهنمای API و مجوز: https://fdc.nal.usda.gov/api-guide/
-- داده‌های استفاده‌شده در مجموعه مرجع: Foundation Foods (2026-04-30)، FNDDS (2024-10-31) و داده‌های SR Legacy.
+- داده‌های استفاده‌شده در مجموعه مرجع: Foundation Foods (2026-04-30) و FNDDS (2024-10-31).
 - مجوز: CC0 1.0 / مالکیت عمومی دولت ایالات متحده.
 - انتساب پیشنهادی: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central. https://fdc.nal.usda.gov/
 
