@@ -56,8 +56,8 @@ jobs:
           for spec in 'mipmap-mdpi 48' 'mipmap-hdpi 72' 'mipmap-xhdpi 96' 'mipmap-xxhdpi 144' 'mipmap-xxxhdpi 192'; do
             set -- $spec
             mkdir -p "android/app/src/main/res/$1"
-            convert public/health-logo.jpg -resize "${2}x${2}" "android/app/src/main/res/$1/ic_launcher.png"
-            cp "android/app/src/main/res/$1/ic_launcher.png" "android/app/src/main/res/$1/ic_launcher_round.png"
+            cp public/health-logo.jpg "android/app/src/main/res/$1/ic_launcher.jpg"
+            cp public/health-logo.jpg "android/app/src/main/res/$1/ic_launcher_round.jpg"
           done
           python3 - <<'PY'
           from pathlib import Path
