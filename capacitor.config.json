@@ -1,6 +1,6 @@
 {
   "appId": "com.tandisyar.health",
-  "appName": "تندیس‌یار",
+  "appName": "سلامت همراه",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
