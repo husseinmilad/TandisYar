@@ -16,6 +16,7 @@ import {
   Download,
   Eye,
   Flame,
+  Pencil,
   RotateCcw,
   Search,
   Trash2,
@@ -51,6 +52,7 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, isDark }) => 
     selectDietPlan,
     updateUserProfileFields,
     addNewUser,
+    deleteUser,
     resetDemoData,
     clearAllData,
     exportFullBackup,
@@ -62,6 +64,21 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, isDark }) => 
   const [inspectedUser, setInspectedUser] = useState<UserProfile | null>(null);
   const [showAddUser, setShowAddUser] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [editingUser, setEditingUser] = useState<UserProfile | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editCity, setEditCity] = useState('');
+  const [editAge, setEditAge] = useState('30');
+  const [editGender, setEditGender] = useState<'male' | 'female'>('male');
+  const [editHeight, setEditHeight] = useState('175');
+  const [editWeight, setEditWeight] = useState('75');
+  const [editTargetWeight, setEditTargetWeight] = useState('70');
+  const [editActivityLevel, setEditActivityLevel] = useState<UserProfile['activityLevel']>('moderate');
+  const [editGoal, setEditGoal] = useState<UserProfile['goal']>('maintain');
+  const [editDiet, setEditDiet] = useState<DietPlanId>('balanced_iranian');
+  const [editStepsGoal, setEditStepsGoal] = useState('8000');
+  const [editWaterGoal, setEditWaterGoal] = useState('8');
+  const [editStatus, setEditStatus] = useState<UserProfile['status']>('active');
+
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -119,7 +136,7 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, isDark }) => 
   const complianceChartData = useMemo(
     () =>
       enrichedUsers.map((x) => ({
-        name: x.user.name.split(' ')[0],
+        name: x.user.name,
         compliance: x.compliance,
         burned: x.todayTotals.caloriesBurned,
       })),
@@ -157,6 +174,44 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, isDark }) => 
     });
     setNewName('');
     setShowAddUser(false);
+  };
+
+  const beginEditUser = (user: UserProfile) => {
+    setEditingUser(user);
+    setEditName(user.name);
+    setEditCity(user.city);
+    setEditAge(String(user.age));
+    setEditGender(user.gender);
+    setEditHeight(String(user.heightCm));
+    setEditWeight(String(user.weightKg));
+    setEditTargetWeight(String(user.targetWeightKg));
+    setEditActivityLevel(user.activityLevel);
+    setEditGoal(user.goal);
+    setEditDiet(user.dietPlanId);
+    setEditStepsGoal(String(user.dailyStepGoal));
+    setEditWaterGoal(String(user.waterGoalGlasses));
+    setEditStatus(user.status);
+  };
+
+  const handleSaveUserEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUser || !editName.trim()) return;
+    updateUserProfileFields(editingUser.id, {
+      name: editName.trim(),
+      city: editCity.trim() || 'تهران',
+      age: Math.max(12, Number(editAge) || 30),
+      gender: editGender,
+      heightCm: Math.max(120, Number(editHeight) || 175),
+      weightKg: Math.max(25, Number(editWeight) || 75),
+      targetWeightKg: Math.max(25, Number(editTargetWeight) || 70),
+      activityLevel: editActivityLevel,
+      goal: editGoal,
+      dietPlanId: editDiet,
+      dailyStepGoal: Math.max(500, Number(editStepsGoal) || 8000),
+      waterGoalGlasses: Math.max(1, Number(editWaterGoal) || 8),
+      status: editStatus,
+    });
+    setEditingUser(null);
   };
 
   const handleRestoreFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -306,7 +361,7 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, isDark }) => 
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <BarChart data={complianceChartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: axisTickColor }} axisLine={false} tickLine={false} />
+              <XAxis dataKey="name" interval={0} angle={-18} textAnchor="end" height={58} tick={{ fontSize: 10, fill: axisTickColor }} axisLine={false} tickLine={false} />
               <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: axisTickColor }} axisLine={false} tickLine={false} />
               <Tooltip contentStyle={tooltipStyle} />
               <Bar dataKey="compliance" name="درصد پایبندی" fill={isDark ? '#14B8A6' : '#0F766E'} radius={[6, 6, 0, 0]} maxBarSize={36} />
@@ -520,6 +575,25 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, isDark }) => 
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
+                          onClick={() => beginEditUser(user)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          <span>ویرایش</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm(`کاربر «${user.name}» و تمام سوابق او حذف شود؟ این عملیات قابل بازگشت نیست.`)) deleteUser(user.id);
+                          }}
+                          disabled={users.length <= 1}
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 dark:border-red-900/70 px-2.5 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-40"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>حذف</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setInspectedUser(user)}
                           className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                         >
@@ -602,6 +676,39 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, isDark }) => 
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {editingUser && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs" onClick={() => setEditingUser(null)}>
+          <form onSubmit={handleSaveUserEdit} onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 dark:text-slate-100">ویرایش کامل پروفایل کاربر</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">نام، مشخصات بدنی، اهداف و تنظیمات روزانه</p>
+              </div>
+              <button type="button" onClick={() => setEditingUser(null)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">نام و نام خانوادگی<input required value={editName} onChange={(e) => setEditName(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">شهر<input value={editCity} onChange={(e) => setEditCity(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">سن<input type="number" min="12" max="110" value={editAge} onChange={(e) => setEditAge(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">جنسیت<select value={editGender} onChange={(e) => setEditGender(e.target.value as 'male' | 'female')} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm"><option value="male">مرد</option><option value="female">زن</option></select></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">قد (سانتی‌متر)<input type="number" min="120" max="230" value={editHeight} onChange={(e) => setEditHeight(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">وزن فعلی (کیلوگرم)<input type="number" min="25" max="250" step="0.1" value={editWeight} onChange={(e) => setEditWeight(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">وزن هدف (کیلوگرم)<input type="number" min="25" max="250" step="0.1" value={editTargetWeight} onChange={(e) => setEditTargetWeight(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">سطح فعالیت<select value={editActivityLevel} onChange={(e) => setEditActivityLevel(e.target.value as UserProfile['activityLevel'])} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm"><option value="sedentary">کم‌تحرک</option><option value="light">سبک</option><option value="moderate">متوسط</option><option value="active">فعال</option><option value="very_active">بسیار فعال</option></select></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">هدف<select value={editGoal} onChange={(e) => setEditGoal(e.target.value as UserProfile['goal'])} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm"><option value="lose">کاهش وزن</option><option value="maintain">حفظ وزن</option><option value="gain">افزایش وزن</option></select></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">برنامه غذایی<select value={editDiet} onChange={(e) => setEditDiet(e.target.value as DietPlanId)} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm">{DIET_PLANS.map((p) => <option key={p.id} value={p.id}>{p.nameFa}</option>)}</select></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">هدف گام روزانه<input type="number" min="500" max="100000" value={editStepsGoal} onChange={(e) => setEditStepsGoal(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">هدف آب (لیوان)<input type="number" min="1" max="30" value={editWaterGoal} onChange={(e) => setEditWaterGoal(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm" /></label>
+              <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">وضعیت کاربر<select value={editStatus} onChange={(e) => setEditStatus(e.target.value as UserProfile['status'])} className="mt-1 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-2.5 text-sm"><option value="active">فعال</option><option value="attention">نیازمند پیگیری</option><option value="paused">متوقف</option></select></label>
+            </div>
+            <div className="flex gap-2 pt-2">
+              <button type="submit" className="flex-1 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#115E59]">ذخیره تغییرات</button>
+              <button type="button" onClick={() => setEditingUser(null)} className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2.5 text-sm font-semibold">انصراف</button>
+            </div>
+          </form>
         </div>
       )}
 
