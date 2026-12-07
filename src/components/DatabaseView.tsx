@@ -16,6 +16,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
   const [section, setSection] = useState<'foods' | 'activities' | 'sources'>('foods');
   const [search, setSearch] = useState('');
   const [foodCat, setFoodCat] = useState<FoodCategory | 'all'>('all');
+  const [visibleFoodCount, setVisibleFoodCount] = useState(100);
   const [actCat, setActCat] = useState<ActivityCategory | 'all'>('all');
 
   // Calculator state
@@ -128,6 +129,12 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
       return f.nameFa.toLowerCase().includes(q) || f.nameEn.toLowerCase().includes(q);
     });
   }, [foods, foodCat, search]);
+
+  useEffect(() => {
+    setVisibleFoodCount(100);
+  }, [search, foodCat]);
+
+  const visibleFoods = useMemo(() => filteredFoods.slice(0, visibleFoodCount), [filteredFoods, visibleFoodCount]);
 
   const filteredActivities = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -450,6 +457,9 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
       {/* Foods Table */}
       {section === 'foods' && (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+            نمایش {formatNumFa(Math.min(visibleFoodCount, filteredFoods.length))} مورد از {formatNumFa(filteredFoods.length)} خوراکی؛ بانک کامل به‌صورت آفلاین در دسترس است.
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm">
               <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 dark:text-slate-400">
@@ -464,7 +474,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {filteredFoods.map((food) => {
+                {visibleFoods.map((food) => {
                   const defaultServing = food.servings[0];
                   const servingKcal = Math.round((food.caloriesPer100g * defaultServing.grams) / 100);
                   return (
@@ -506,6 +516,13 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
           </div>
           {filteredFoods.length === 0 && (
             <p className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">هیچ ماده غذایی مطابق جستجوی شما یافت نشد.</p>
+          )}
+          {visibleFoods.length < filteredFoods.length && (
+            <div className="border-t border-slate-100 dark:border-slate-800 p-4 text-center">
+              <button type="button" onClick={() => setVisibleFoodCount((count) => count + 100)} className="rounded-xl border border-slate-200 dark:border-slate-700 px-5 py-2.5 text-xs font-bold text-[#0F766E] dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/30">
+                نمایش ۱۰۰ خوراکی دیگر
+              </button>
+            </div>
           )}
         </div>
       )}
