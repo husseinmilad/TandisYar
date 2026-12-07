@@ -273,7 +273,7 @@ export function useAppStore() {
             protein: food ? Number((food.proteinPer100g * factor).toFixed(1)) : Number((meal.protein * oldFactor).toFixed(1)),
             carbs: food ? Number((food.carbsPer100g * factor).toFixed(1)) : Number((meal.carbs * oldFactor).toFixed(1)),
             fat: food ? Number((food.fatPer100g * factor).toFixed(1)) : Number((meal.fat * oldFactor).toFixed(1)),
-            fiber: food ? Number((food.fiberPer100g * factor).toFixed(1)) : Number((meal.fiber * oldFactor).toFixed(1)),
+            fiber: food ? Number(((food.fiberPer100g ?? 0) * factor).toFixed(1)) : Number((meal.fiber * oldFactor).toFixed(1)),
           };
         });
         return { ...u, logs: { ...u.logs, [selectedDate]: { ...current, meals } } };
