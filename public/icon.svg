@@ -1,5 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="112" fill="#0F766E"/>
-  <path d="M138 296C138 214 198 158 274 148C262 214 232 268 176 296H138Z" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M150 296H226L256 220L292 344L324 260L348 296H386" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="30" y1="20" x2="480" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#0EAAA1"/><stop offset="1" stop-color="#064E58"/></linearGradient>
+    <linearGradient id="plate" x1="110" y1="90" x2="405" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#0A7775"/><stop offset="1" stop-color="#043D49"/></linearGradient>
+    <linearGradient id="leaf" x1="180" y1="80" x2="330" y2="265" gradientUnits="userSpaceOnUse"><stop stop-color="#D9F99D"/><stop offset=".48" stop-color="#84CC16"/><stop offset="1" stop-color="#16A34A"/></linearGradient>
+    <linearGradient id="apple" x1="205" y1="300" x2="330" y2="445" gradientUnits="userSpaceOnUse"><stop stop-color="#FDBA74"/><stop offset=".42" stop-color="#F97316"/><stop offset="1" stop-color="#DC2626"/></linearGradient>
+    <filter id="shadow" x="65" y="58" width="382" height="402" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="252" r="177" fill="#001F2A" opacity=".28" filter="url(#shadow)"/>
+  <circle cx="256" cy="246" r="174" fill="url(#plate)" stroke="#E8FFFC" stroke-width="15"/>
+  <path d="M255 248C188 244 136 193 142 122C209 124 257 171 255 248Z" fill="url(#leaf)"/>
+  <path d="M254 248C248 157 307 83 399 70C407 163 348 235 254 248Z" fill="url(#leaf)"/>
+  <path d="M252 245C211 194 181 158 151 133M257 243C298 177 344 119 390 84" stroke="#F0FDF4" stroke-opacity=".72" stroke-width="7" stroke-linecap="round"/>
+  <path d="M96 276H190L211 276L229 254L249 305L275 218L300 318L322 270L341 276H416" stroke="#F8FFFE" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M164 331L185 360L198 395L213 369L232 399" stroke="#F8FFFE" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity=".94"/>
+  <path d="M347 334C365 354 368 378 356 399L333 438H309L330 392C337 375 337 354 347 334Z" fill="#F8FFFE" opacity=".94"/>
+  <path d="M251 323C233 304 198 308 190 342C183 373 203 416 233 437C248 448 264 449 279 438C310 416 331 373 323 342C315 309 280 304 262 323C259 326 254 326 251 323Z" fill="url(#apple)"/>
+  <path d="M254 320C252 299 244 286 232 276" stroke="#8B4513" stroke-width="10" stroke-linecap="round"/>
+  <path d="M257 302C266 278 289 266 315 272C305 294 282 307 257 302Z" fill="#A3E635"/>
+  <path d="M257 301C273 290 290 281 309 276" stroke="#ECFCCB" stroke-width="4" stroke-linecap="round"/>
+  <path d="M115 386C157 443 207 467 256 467C309 467 359 442 398 385" stroke="#A3E635" stroke-width="15" stroke-linecap="round"/>
 </svg>

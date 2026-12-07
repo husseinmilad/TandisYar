@@ -40,7 +40,7 @@ export interface FoodItem {
   proteinPer100g: number;
   carbsPer100g: number;
   fatPer100g: number;
-  fiberPer100g: number;
+  fiberPer100g: number | null;
   servings: FoodServingUnit[];
   sourceRepo: string;
   isCustom?: boolean;

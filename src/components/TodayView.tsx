@@ -5,11 +5,13 @@ import {
   Flame,
   Footprints,
   Plus,
+  Pencil,
   Scale,
   Trash2,
   Utensils,
 } from 'lucide-react';
 import { AppStore } from '../store/useAppStore';
+import { LoggedActivity, LoggedMeal } from '../types/app';
 import { DIET_PLANS } from '../data/dietPlans';
 import {
   calculateBMI,
@@ -44,10 +46,22 @@ export const TodayView: React.FC<TodayViewProps> = ({
   onOpenQuickActivity,
   onGoToAutoTracker,
 }) => {
-  const { activeUser, activeLog, selectedDate, setSelectedDate, updateWater, updateDailyWeight, deleteMeal, deleteActivity } = store;
+  const { activeUser, activeLog, selectedDate, setSelectedDate, updateWater, updateDailyWeight, updateDailySteps, updateMealEntry, updateActivityEntry, deleteMeal, deleteActivity } = store;
   const [imgFailed, setImgFailed] = useState(false);
   const [weightInput, setWeightInput] = useState(String(activeLog.weightKg ?? activeUser.weightKg));
   const [editingWeight, setEditingWeight] = useState(false);
+  const [editingSteps, setEditingSteps] = useState(false);
+  const [stepsInput, setStepsInput] = useState(String(activeLog.steps));
+  const [editingMeal, setEditingMeal] = useState<LoggedMeal | null>(null);
+  const [mealEditType, setMealEditType] = useState<MealType>('lunch');
+  const [mealEditGrams, setMealEditGrams] = useState('100');
+  const [mealEditQuantity, setMealEditQuantity] = useState('1');
+  const [mealEditUnit, setMealEditUnit] = useState('۱۰۰ گرم');
+  const [mealEditTime, setMealEditTime] = useState('12:00');
+  const [editingActivity, setEditingActivity] = useState<LoggedActivity | null>(null);
+  const [activityEditMinutes, setActivityEditMinutes] = useState('30');
+  const [activityEditSteps, setActivityEditSteps] = useState('0');
+
 
   const recentDates = getLastNDates(7);
   const totals = getDailyTotals(activeLog);
@@ -74,6 +88,50 @@ export const TodayView: React.FC<TodayViewProps> = ({
     snack: activeLog.meals.filter((m) => m.mealType === 'snack'),
   };
 
+  const beginEditMeal = (meal: LoggedMeal) => {
+    setEditingMeal(meal);
+    setMealEditType(meal.mealType);
+    setMealEditGrams(String(meal.grams));
+    setMealEditQuantity(String(meal.quantity));
+    setMealEditUnit(meal.unitLabel);
+    setMealEditTime(meal.timestamp);
+  };
+
+  const saveMealEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingMeal) return;
+    updateMealEntry(editingMeal.id, {
+      mealType: mealEditType,
+      grams: Math.max(1, Number(mealEditGrams) || editingMeal.grams),
+      quantity: Math.max(0.1, Number(mealEditQuantity) || 1),
+      unitLabel: mealEditUnit.trim() || 'مقدار دلخواه',
+      timestamp: mealEditTime,
+    });
+    setEditingMeal(null);
+  };
+
+  const beginEditActivity = (activity: LoggedActivity) => {
+    setEditingActivity(activity);
+    setActivityEditMinutes(String(activity.durationMinutes));
+    setActivityEditSteps(String(activity.steps ?? 0));
+  };
+
+  const saveActivityEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingActivity) return;
+    updateActivityEntry(editingActivity.id, {
+      durationMinutes: Math.max(1, Number(activityEditMinutes) || 1),
+      steps: Math.max(0, Number(activityEditSteps) || 0),
+    });
+    setEditingActivity(null);
+  };
+
+  const saveStepsEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateDailySteps(Math.max(0, Number(stepsInput) || 0));
+    setEditingSteps(false);
+  };
+
   const handleSaveWeight = (e: React.FormEvent) => {
     e.preventDefault();
     const num = parseFloat(weightInput);
@@ -88,7 +146,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
       {/* Horizontal 7-Day Date Selector */}
       <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 sm:text-2xl text-balance">
+          <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 sm:text-2xl whitespace-normal break-words leading-relaxed">
             سلام، {activeUser.name}
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
@@ -316,13 +374,17 @@ export const TodayView: React.FC<TodayViewProps> = ({
               />
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onGoToAutoTracker}
-            className="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap min-h-[42px]"
-          >
-            گام‌شمار
-          </button>
+          {editingSteps ? (
+            <form onSubmit={saveStepsEdit} className="flex items-center gap-1.5">
+              <input type="number" min="0" max="200000" value={stepsInput} onChange={(e) => setStepsInput(e.target.value)} className="w-24 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-xs tabular-nums" aria-label="تعداد گام‌ها" />
+              <button type="submit" className="rounded-lg bg-[#0F766E] px-3 py-2 text-xs font-bold text-white">ذخیره</button>
+            </form>
+          ) : (
+            <div className="flex flex-col gap-1">
+              <button type="button" onClick={() => { setStepsInput(String(activeLog.steps)); setEditingSteps(true); }} className="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap min-h-[42px]">ویرایش گام‌ها</button>
+              <button type="button" onClick={onGoToAutoTracker} className="text-[11px] text-[#0F766E] dark:text-teal-400">گام‌شمار خودکار</button>
+            </div>
+          )}
         </div>
 
         {/* Daily Weight */}
@@ -428,6 +490,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                             <span className="text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                               {formatNumFa(meal.calories)}
                             </span>
+                            <button type="button" onClick={() => beginEditMeal(meal)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:text-[#0F766E]" aria-label="ویرایش وعده"><Pencil className="h-4 w-4" /></button>
                             <button
                               type="button"
                               onClick={() => deleteMeal(meal.id)}
@@ -493,6 +556,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                           </span>
                           <span className="block text-[10px] text-slate-400 dark:text-slate-500">کیلوکالری</span>
                         </div>
+                        <button type="button" onClick={() => beginEditActivity(act)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:text-[#0F766E]" aria-label="ویرایش فعالیت"><Pencil className="h-4 w-4" /></button>
                         <button
                           type="button"
                           onClick={() => deleteActivity(act.id)}
@@ -533,6 +597,35 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
         </div>
       </section>
+      {editingMeal && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 p-4" onClick={() => setEditingMeal(null)}>
+          <form onSubmit={saveMealEdit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-5 space-y-3">
+            <h3 className="font-extrabold text-slate-900 dark:text-slate-100">ویرایش وعده: {editingMeal.foodName}</h3>
+            <label className="block text-xs font-semibold">نوع وعده<select value={mealEditType} onChange={(e) => setMealEditType(e.target.value as MealType)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5">{(Object.keys(MEAL_TYPE_LABELS) as MealType[]).map((type) => <option key={type} value={type}>{MEAL_TYPE_LABELS[type]}</option>)}</select></label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-xs font-semibold">وزن کل (گرم)<input type="number" min="1" value={mealEditGrams} onChange={(e) => setMealEditGrams(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+              <label className="text-xs font-semibold">تعداد / ضریب<input type="number" min="0.1" step="0.1" value={mealEditQuantity} onChange={(e) => setMealEditQuantity(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+            </div>
+            <label className="block text-xs font-semibold">عنوان واحد مصرف<input value={mealEditUnit} onChange={(e) => setMealEditUnit(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+            <label className="block text-xs font-semibold">ساعت ثبت<input type="time" value={mealEditTime} onChange={(e) => setMealEditTime(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+            <p className="text-[11px] text-slate-500">مقادیر کالری و درشت‌مغذی‌ها بر اساس وزن جدید دوباره محاسبه می‌شوند.</p>
+            <div className="flex gap-2"><button type="submit" className="flex-1 rounded-xl bg-[#0F766E] p-2.5 text-sm font-bold text-white">ذخیره وعده</button><button type="button" onClick={() => setEditingMeal(null)} className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 text-sm">انصراف</button></div>
+          </form>
+        </div>
+      )}
+
+      {editingActivity && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 p-4" onClick={() => setEditingActivity(null)}>
+          <form onSubmit={saveActivityEdit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 p-5 space-y-3">
+            <h3 className="font-extrabold text-slate-900 dark:text-slate-100">ویرایش فعالیت: {editingActivity.activityName}</h3>
+            <label className="block text-xs font-semibold">مدت فعالیت (دقیقه)<input type="number" min="1" max="1440" value={activityEditMinutes} onChange={(e) => setActivityEditMinutes(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+            <label className="block text-xs font-semibold">گام‌های منتسب به این فعالیت<input type="number" min="0" max="200000" value={activityEditSteps} onChange={(e) => setActivityEditSteps(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent p-2.5" /></label>
+            <p className="text-[11px] text-slate-500">کالری سوزانده‌شده بر اساس مدت جدید و وزن پروفایل دوباره محاسبه می‌شود.</p>
+            <div className="flex gap-2"><button type="submit" className="flex-1 rounded-xl bg-[#EA580C] p-2.5 text-sm font-bold text-white">ذخیره فعالیت</button><button type="button" onClick={() => setEditingActivity(null)} className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 text-sm">انصراف</button></div>
+          </form>
+        </div>
+      )}
+
     </div>
   );
 };

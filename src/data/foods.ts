@@ -1,4 +1,5 @@
 import { FoodCategory, FoodItem } from '../types/app';
+import { USDA_FOODS } from './foods-usda';
 
 export const FOOD_CATEGORY_LABELS: Record<FoodCategory, string> = {
   iranian: 'غذاهای سنتی ایرانی',
@@ -12,38 +13,32 @@ export const FOOD_CATEGORY_LABELS: Record<FoodCategory, string> = {
 
 export const GITHUB_DATA_SOURCES = [
   {
-    repo: 'andyreagan/compendium-of-physical-activity',
-    url: 'https://github.com/andyreagan/compendium-of-physical-activity',
-    role: 'مرجع علمی ضرایب MET ورزش‌ها و فعالیت‌های روزانه (Adult Compendium)',
-    records: '۴۸ فعالیت استاندارد در ۷ دسته',
+    repo: 'taugr/scranbook',
+    url: 'https://github.com/taugr/scranbook',
+    role: 'فهرست آفلاین تغذیه با داده‌های USDA FoodData Central و CoFID؛ کالری و درشت‌مغذی‌ها برای هر ۱۰۰ گرم',
+    records: '۸٬۵۲۶ رکورد با انرژی و درشت‌مغذی‌های کامل؛ فیبرِ ناموجود به‌صورت نامشخص نگهداری می‌شود · USDA: CC0 1.0 · CoFID: OGL v3.0',
   },
   {
-    repo: 'cobaweel/usda',
-    url: 'https://github.com/cobaweel/usda',
-    role: 'ارزش غذایی و کالری استاندارد اقلام پایه و بین‌المللی (USDA FoodData Central)',
-    records: '۴۰ ماده غذایی پایه و بین‌المللی',
+    repo: 'DavidArthur2/food-nutrition-dataset',
+    url: 'https://github.com/DavidArthur2/food-nutrition-dataset',
+    role: 'مرجع کمکی USDA برای اندازه‌های مصرف خانگی؛ در این نسخه فقط واحدهایی اعمال شده‌اند که با نام دقیق تطبیق داشته‌اند',
+    records: '۴۶۱ خوراکی و ۱٬۳۳۵ اندازه در منبع؛ ۶۴ خوراکی با نام دقیق تطبیق داده شد · CC0 1.0',
   },
   {
-    repo: 'chpalitom09-bot/Open-food-calories',
-    url: 'https://github.com/chpalitom09-bot/Open-food-calories',
-    role: 'تطبیق کالری و درشت‌مغذی‌ها با داده‌های باز USDA و CIQUAL',
-    records: 'پروتئین، کربوهیدرات، چربی و فیبر دقیق',
+    repo: 'USDA FoodData Central',
+    url: 'https://fdc.nal.usda.gov/download-datasets/',
+    role: 'مرجع اصلی رسمی انرژی، پروتئین، کربوهیدرات، چربی و فیبر خوراکی‌ها',
+    records: 'Foundation Foods و FNDDS · مالکیت عمومی CC0 1.0',
   },
   {
-    repo: 'ErfanBagheri404/Tahdig',
-    url: 'https://github.com/ErfanBagheri404/Tahdig',
-    role: 'طبقه‌بندی و ساختار غذاهای اصیل ایرانی با واحدهای مصرفی بومی',
-    records: '۳۲ غذای سنتی و رایج ایرانی',
-  },
-  {
-    repo: 'Ali-Pourgheisari/Iranian-nutrition-fact-scanner-and-analyzer',
-    url: 'https://github.com/Ali-Pourgheisari/Iranian-nutrition-fact-scanner-and-analyzer',
-    role: 'مرجع جداول ارزش غذایی محصولات و لبنیات پرمصرف ایران',
-    records: 'استانداردسازی واحدهای قاشق، کفگیر و لیوان',
+    repo: 'UK CoFID 2021',
+    url: 'https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid',
+    role: 'جدول ترکیب مواد غذایی بریتانیا برای تکمیل اقلامی که در USDA پوشش کمتری دارند',
+    records: 'مجوز Open Government Licence v3.0',
   },
 ];
 
-export const INITIAL_FOODS: FoodItem[] = [
+const CURATED_FOODS: FoodItem[] = [
   // غذاهای سنتی ایرانی
   {
     id: 'ir-ghormeh-sabzi',
@@ -1246,4 +1241,11 @@ export const INITIAL_FOODS: FoodItem[] = [
     ],
     sourceRepo: 'chpalitom09-bot/Open-food-calories',
   },
+];
+
+// Keep hand-curated Persian dishes and serving sizes first; append the validated offline reference catalog without exact English-name duplicates.
+const curatedFoodNames = new Set(CURATED_FOODS.map((food) => food.nameEn.trim().toLocaleLowerCase()));
+export const INITIAL_FOODS: FoodItem[] = [
+  ...CURATED_FOODS,
+  ...USDA_FOODS.filter((food) => !curatedFoodNames.has(food.nameEn.trim().toLocaleLowerCase())),
 ];

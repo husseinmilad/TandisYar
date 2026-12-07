@@ -2,7 +2,7 @@ name: Build TandisYar Android APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'feature/**']
     paths:
       - 'capacitor.config.json'
       - '.github/workflows/build-android-apk.yml'
@@ -85,8 +85,9 @@ jobs:
       - name: Configure Android launcher icons
         shell: bash
         run: |
-          LOGO="public/assets/aistudio/______ChatGPT_______________________95d51f9f.png"
+          LOGO="public/icon.svg"
           if [ -f "$LOGO" ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick librsvg2-bin
             for spec in \
               "mipmap-mdpi:48:108" \
               "mipmap-hdpi:72:162" \
@@ -99,8 +100,8 @@ jobs:
               if [ -d "$dir" ]; then
                 inner=$((fsize * 68 / 100))
                 if command -v convert >/dev/null 2>&1; then
-                  convert "$LOGO" -strip -resize "${lsize}x${lsize}" "PNG32:$dir/ic_launcher.png" || cp "$LOGO" "$dir/ic_launcher.png"
-                  convert "$LOGO" -strip -resize "${lsize}x${lsize}" "PNG32:$dir/ic_launcher_round.png" || cp "$LOGO" "$dir/ic_launcher_round.png"
+                  rsvg-convert -w "$lsize" -h "$lsize" "$LOGO" -o "$dir/ic_launcher.png"
+                  rsvg-convert -w "$lsize" -h "$lsize" "$LOGO" -o "$dir/ic_launcher_round.png"
                   convert "$LOGO" -strip -resize "${inner}x${inner}" -background none -gravity center -extent "${fsize}x${fsize}" "PNG32:$dir/ic_launcher_foreground.png" || cp "$LOGO" "$dir/ic_launcher_foreground.png"
                 else
                   cp "$LOGO" "$dir/ic_launcher.png"
