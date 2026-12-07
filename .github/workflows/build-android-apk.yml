@@ -51,41 +51,19 @@ jobs:
       - name: Sync web assets to Android
         run: npx cap sync android
 
-      - name: Configure app icon and Android edge-to-edge window
+      - name: Generate Android launcher icons from supplied logo
         run: |
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          for spec in 'mipmap-mdpi 48' 'mipmap-hdpi 72' 'mipmap-xhdpi 96' 'mipmap-xxhdpi 144' 'mipmap-xxxhdpi 192'; do
-            set -- $spec
-            mkdir -p "android/app/src/main/res/$1"
-            rm -f "android/app/src/main/res/$1/ic_launcher.png" "android/app/src/main/res/$1/ic_launcher_round.png" "android/app/src/main/res/$1/ic_launcher_foreground.png"
-            cp public/health-logo.jpg "android/app/src/main/res/$1/ic_launcher.jpg"
-            cp public/health-logo.jpg "android/app/src/main/res/$1/ic_launcher_round.jpg"
-          done
+          python3 -m pip install --quiet pillow
           python3 - <<'PY'
           from pathlib import Path
-          p = Path('android/app/src/main/java')
-          f = next(p.rglob('MainActivity.java'))
-          f.write_text('''package com.tandisyar.health;
-
-          import android.graphics.Color;
-          import android.os.Bundle;
-          import androidx.core.view.WindowCompat;
-          import androidx.core.view.WindowInsetsControllerCompat;
-          import com.getcapacitor.BridgeActivity;
-
-          public class MainActivity extends BridgeActivity {
-            @Override
-            public void onCreate(Bundle savedInstanceState) {
-              WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-              getWindow().setStatusBarColor(Color.TRANSPARENT);
-              getWindow().setNavigationBarColor(Color.TRANSPARENT);
-              super.onCreate(savedInstanceState);
-              WindowInsetsControllerCompat bars = new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
-              bars.setAppearanceLightStatusBars(true);
-              bars.setAppearanceLightNavigationBars(true);
-            }
-          }
-          ''')
+          from PIL import Image
+          source = Image.open("public/health-logo.jpg").convert("RGB")
+          for folder, size in [("mipmap-mdpi",48),("mipmap-hdpi",72),("mipmap-xhdpi",96),("mipmap-xxhdpi",144),("mipmap-xxxhdpi",192)]:
+              out = Path("android/app/src/main/res") / folder
+              out.mkdir(parents=True, exist_ok=True)
+              icon = source.resize((size,size), Image.Resampling.LANCZOS)
+              icon.save(out / "ic_launcher.png", optimize=True)
+              icon.save(out / "ic_launcher_round.png", optimize=True)
           PY
       - name: Build debug APK
         working-directory: android
