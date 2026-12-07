@@ -104,15 +104,15 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+          <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 sm:text-2xl">
             بانک کالری غذاها، ورزش‌ها و محاسبه‌گر MET
           </h1>
-          <p className="mt-1 text-xs text-slate-500 sm:text-sm tabular-nums">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 sm:text-sm tabular-nums">
             {formatNumFa(foods.length)} ماده غذایی ایرانی و بین‌المللی · {formatNumFa(activities.length)} فعالیت ورزشی استاندارد از مخازن عمومی گیت‌هاب
           </p>
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl bg-slate-200/70 p-1 self-start">
+        <div className="flex items-center gap-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 p-1 self-start">
           {[
             { id: 'foods', label: 'مواد غذایی' },
             { id: 'activities', label: 'ورزش‌ها (MET)' },
@@ -126,7 +126,9 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                 setShowAddForm(false);
               }}
               className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap min-h-[38px] ${
-                section === tab.id ? 'bg-white text-[#0F766E] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                section === tab.id
+                  ? 'bg-white dark:bg-slate-900 text-[#0F766E] dark:text-teal-400 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {tab.label}
@@ -136,7 +138,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
       </div>
 
       {section !== 'sources' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative flex-1 max-w-xl">
               <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -149,18 +151,18 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                     ? 'جستجوی غذا (قورمه‌سبزی، کباب، سنگک، جو دوسر، سالمون)...'
                     : 'جستجوی ورزش یا کد Compendium (دویدن، شنا، بوکس، پیلاتس)...'
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-10 pl-4 text-sm text-slate-900 focus:border-[#0F766E] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 py-2.5 pr-10 pl-4 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
               {section === 'foods' ? (
-                <div className="flex items-center gap-2 text-xs text-slate-600">
+                <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                   <span>ثبت مستقیم در:</span>
                   <select
                     value={calcMealType}
                     onChange={(e) => setCalcMealType(e.target.value as MealType)}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800"
+                    className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
                   >
                     {(['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).map((mt) => (
                       <option key={mt} value={mt}>
@@ -170,9 +172,9 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                   </select>
                 </div>
               ) : (
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
                   <label className="flex items-center gap-1.5">
-                    <Calculator className="h-3.5 w-3.5 text-[#EA580C]" />
+                    <Calculator className="h-3.5 w-3.5 text-[#EA580C] dark:text-orange-400" />
                     <span>وزن (کیلوگرم):</span>
                     <input
                       type="number"
@@ -180,7 +182,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                       max={200}
                       value={calcWeight}
                       onChange={(e) => setCalcWeight(Math.max(35, Number(e.target.value) || 70))}
-                      className="w-16 rounded-lg border border-slate-200 px-2 py-1.5 text-center font-bold text-slate-900 tabular-nums"
+                      className="w-16 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-center font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                     />
                   </label>
                   <label className="flex items-center gap-1.5">
@@ -192,7 +194,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                       step={5}
                       value={calcDuration}
                       onChange={(e) => setCalcDuration(Math.max(5, Number(e.target.value) || 30))}
-                      className="w-16 rounded-lg border border-slate-200 px-2 py-1.5 text-center font-bold text-slate-900 tabular-nums"
+                      className="w-16 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5 text-center font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                     />
                   </label>
                 </div>
@@ -217,7 +219,9 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                   type="button"
                   onClick={() => setFoodCat('all')}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                    foodCat === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    foodCat === 'all'
+                      ? 'bg-slate-900 dark:bg-teal-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
                   همه دسته‌ها ({formatNumFa(foods.length)})
@@ -228,7 +232,9 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                     type="button"
                     onClick={() => setFoodCat(cat)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                      foodCat === cat ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      foodCat === cat
+                        ? 'bg-slate-900 dark:bg-teal-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     {FOOD_CATEGORY_LABELS[cat]}
@@ -241,7 +247,9 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                   type="button"
                   onClick={() => setActCat('all')}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                    actCat === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    actCat === 'all'
+                      ? 'bg-slate-900 dark:bg-teal-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
                   همه فعالیت‌ها ({formatNumFa(activities.length)})
@@ -252,7 +260,9 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                     type="button"
                     onClick={() => setActCat(cat)}
                     className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
-                      actCat === cat ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      actCat === cat
+                        ? 'bg-slate-900 dark:bg-teal-600 text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     {ACTIVITY_CATEGORY_LABELS[cat]}
@@ -264,19 +274,19 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
 
           {/* Inline Custom Item Creator */}
           {showAddForm && section === 'foods' && (
-            <form onSubmit={handleCreateCustomFood} className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-6">
+            <form onSubmit={handleCreateCustomFood} className="grid grid-cols-2 gap-3 border-t border-slate-100 dark:border-slate-800 pt-4 sm:grid-cols-6">
               <input
                 type="text"
                 required
                 value={newFoodName}
                 onChange={(e) => setNewFoodName(e.target.value)}
                 placeholder="نام غذای جدید"
-                className="col-span-2 rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
               />
               <select
                 value={newFoodCat}
                 onChange={(e) => setNewFoodCat(e.target.value as FoodCategory)}
-                className="rounded-xl border border-slate-200 px-2.5 py-2 text-xs"
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100"
               >
                 {(Object.keys(FOOD_CATEGORY_LABELS) as FoodCategory[]).map((k) => (
                   <option key={k} value={k}>
@@ -289,14 +299,14 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                 value={newFoodCal}
                 onChange={(e) => setNewFoodCal(e.target.value)}
                 placeholder="کالری/۱۰۰گ"
-                className="rounded-xl border border-slate-200 px-3 py-2 text-xs tabular-nums"
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 tabular-nums"
               />
               <input
                 type="number"
                 value={newFoodPro}
                 onChange={(e) => setNewFoodPro(e.target.value)}
                 placeholder="پروتئین"
-                className="rounded-xl border border-slate-200 px-3 py-2 text-xs tabular-nums"
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 tabular-nums"
               />
               <button
                 type="submit"
@@ -308,19 +318,19 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
           )}
 
           {showAddForm && section === 'activities' && (
-            <form onSubmit={handleCreateCustomActivity} className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-5">
+            <form onSubmit={handleCreateCustomActivity} className="grid grid-cols-2 gap-3 border-t border-slate-100 dark:border-slate-800 pt-4 sm:grid-cols-5">
               <input
                 type="text"
                 required
                 value={newActName}
                 onChange={(e) => setNewActName(e.target.value)}
                 placeholder="نام ورزش یا فعالیت جدید"
-                className="col-span-2 rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="col-span-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100"
               />
               <select
                 value={newActCat}
                 onChange={(e) => setNewActCat(e.target.value as ActivityCategory)}
-                className="rounded-xl border border-slate-200 px-2.5 py-2 text-xs"
+                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-slate-100"
               >
                 {(Object.keys(ACTIVITY_CATEGORY_LABELS) as ActivityCategory[]).map((k) => (
                   <option key={k} value={k}>
@@ -335,12 +345,12 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                   value={newActMet}
                   onChange={(e) => setNewActMet(e.target.value)}
                   placeholder="MET"
-                  className="w-1/2 rounded-xl border border-slate-200 px-2 py-2 text-xs tabular-nums"
+                  className="w-1/2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-xs text-slate-900 dark:text-slate-100 tabular-nums"
                 />
                 <select
                   value={newActIntensity}
                   onChange={(e) => setNewActIntensity(e.target.value as 'کم' | 'متوسط' | 'زیاد')}
-                  className="w-1/2 rounded-xl border border-slate-200 px-2 py-2 text-xs"
+                  className="w-1/2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2 text-xs text-slate-900 dark:text-slate-100"
                 >
                   <option value="کم">کم</option>
                   <option value="متوسط">متوسط</option>
@@ -360,10 +370,10 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
 
       {/* Foods Table */}
       {section === 'foods' && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-500">
+              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <tr>
                   <th className="px-5 py-3.5">نام ماده غذایی</th>
                   <th className="px-4 py-3.5">واحد رایج</th>
@@ -374,32 +384,32 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                   <th className="px-5 py-3.5 text-left">اقدام</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredFoods.map((food) => {
                   const defaultServing = food.servings[0];
                   const servingKcal = Math.round((food.caloriesPer100g * defaultServing.grams) / 100);
                   return (
-                    <tr key={food.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={food.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="px-5 py-3">
-                        <p className="font-semibold text-slate-900">{food.nameFa}</p>
-                        <p className="text-xs text-slate-400">
+                        <p className="font-semibold text-slate-900 dark:text-slate-100">{food.nameFa}</p>
+                        <p className="text-xs text-slate-400 dark:text-slate-500">
                           {FOOD_CATEGORY_LABELS[food.category]} · {food.sourceRepo}
                         </p>
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
                         {defaultServing.label} ({formatNumFa(servingKcal)} کالری)
                       </td>
-                      <td className="px-4 py-3 font-bold text-slate-900 tabular-nums">
+                      <td className="px-4 py-3 font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                         {formatNumFa(food.caloriesPer100g)}
                       </td>
-                      <td className="px-4 py-3 text-slate-700 tabular-nums">{toFa(food.proteinPer100g)} گرم</td>
-                      <td className="px-4 py-3 text-slate-700 tabular-nums">{toFa(food.carbsPer100g)} گرم</td>
-                      <td className="px-4 py-3 text-slate-700 tabular-nums">{toFa(food.fatPer100g)} گرم</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 tabular-nums">{toFa(food.proteinPer100g)} گرم</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 tabular-nums">{toFa(food.carbsPer100g)} گرم</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 tabular-nums">{toFa(food.fatPer100g)} گرم</td>
                       <td className="px-5 py-3 text-left">
                         <button
                           type="button"
                           onClick={() => logMeal(food, calcMealType, defaultServing.label, defaultServing.grams, 1)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:border-[#0F766E] hover:bg-[#0F766E]/5 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-[#0F766E] dark:text-teal-400 hover:border-[#0F766E] hover:bg-[#0F766E]/5 dark:hover:bg-teal-500/10 whitespace-nowrap"
                         >
                           <Utensils className="h-3.5 w-3.5" />
                           <span>ثبت در {MEAL_TYPE_LABELS[calcMealType]}</span>
@@ -412,17 +422,17 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
             </table>
           </div>
           {filteredFoods.length === 0 && (
-            <p className="p-8 text-center text-sm text-slate-500">هیچ ماده غذایی مطابق جستجوی شما یافت نشد.</p>
+            <p className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">هیچ ماده غذایی مطابق جستجوی شما یافت نشد.</p>
           )}
         </div>
       )}
 
       {/* Activities Table */}
       {section === 'activities' && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-500">
+              <thead className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <tr>
                   <th className="px-5 py-3.5">نام ورزش / فعالیت بدنی</th>
                   <th className="px-4 py-3.5">کد Compendium</th>
@@ -434,28 +444,28 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                   <th className="px-5 py-3.5 text-left">اقدام</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredActivities.map((act) => {
                   const kcal = calculateCaloriesBurned(act.met, calcWeight, calcDuration);
                   return (
-                    <tr key={act.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={act.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="px-5 py-3">
-                        <p className="font-semibold text-slate-900">{act.nameFa}</p>
-                        <p className="text-xs text-slate-400">
+                        <p className="font-semibold text-slate-900 dark:text-slate-100">{act.nameFa}</p>
+                        <p className="text-xs text-slate-400 dark:text-slate-500">
                           {ACTIVITY_CATEGORY_LABELS[act.category]} · {act.descriptionFa}
                         </p>
                       </td>
-                      <td className="px-4 py-3 font-mono-num text-xs text-slate-500">{act.code}</td>
-                      <td className="px-4 py-3 text-xs font-semibold text-slate-700">{act.intensity}</td>
-                      <td className="px-4 py-3 font-bold text-slate-900 tabular-nums">{toFa(act.met)}</td>
-                      <td className="px-4 py-3 font-extrabold text-[#EA580C] tabular-nums">
+                      <td className="px-4 py-3 font-mono-num text-xs text-slate-500 dark:text-slate-400">{act.code}</td>
+                      <td className="px-4 py-3 text-xs font-semibold text-slate-700 dark:text-slate-300">{act.intensity}</td>
+                      <td className="px-4 py-3 font-bold text-slate-900 dark:text-slate-100 tabular-nums">{toFa(act.met)}</td>
+                      <td className="px-4 py-3 font-extrabold text-[#EA580C] dark:text-orange-400 tabular-nums">
                         {formatNumFa(kcal)} کیلوکالری
                       </td>
                       <td className="px-5 py-3 text-left">
                         <button
                           type="button"
                           onClick={() => logActivity(act, calcDuration, 'manual')}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#EA580C] hover:border-[#EA580C] hover:bg-orange-50 whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-[#EA580C] dark:text-orange-400 hover:border-[#EA580C] hover:bg-orange-50 dark:hover:bg-orange-500/10 whitespace-nowrap"
                         >
                           <Flame className="h-3.5 w-3.5" />
                           <span>ثبت ({toFa(calcDuration)} دقیقه)</span>
@@ -468,7 +478,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
             </table>
           </div>
           {filteredActivities.length === 0 && (
-            <p className="p-8 text-center text-sm text-slate-500">هیچ فعالیت ورزشی مطابق جستجوی شما یافت نشد.</p>
+            <p className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">هیچ فعالیت ورزشی مطابق جستجوی شما یافت نشد.</p>
           )}
         </div>
       )}
@@ -476,20 +486,20 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
       {/* GitHub Open Repositories Attribution View */}
       {section === 'sources' && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
             <div className="flex items-center gap-2.5">
-              <Database className="h-5 w-5 text-[#0F766E]" />
-              <h2 className="text-base font-bold text-slate-900">مخازن عمومی گیت‌هاب و فرمول‌های علمی مورد استفاده</h2>
+              <Database className="h-5 w-5 text-[#0F766E] dark:text-teal-400" />
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">مخازن عمومی گیت‌هاب و فرمول‌های علمی مورد استفاده</h2>
             </div>
-            <p className="mt-2 text-sm leading-7 text-slate-600">
-              اطلاعات کالری غذاها و ضرایب سوخت‌وساز ورزش‌ها در تندیس‌یار از مخازن متن‌باز عمومی در گیت‌هاب استخراج، پاک‌سازی و با واحدهای رایج آشپزی ایرانی بومی‌سازی شده تا به‌صورت کاملاً آفلاین و سریع روی گوشی اندروید اجرا شود.
+            <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
+              اطلاعات کالری غذاها و ضرایب سوخت‌وساز ورزش‌ها در سلامت همراه از مخازن متن‌باز عمومی در گیت‌هاب استخراج، پاک‌سازی و با واحدهای رایج آشپزی ایرانی بومی‌سازی شده تا به‌صورت کاملاً آفلاین و سریع روی دستگاه شما اجرا شود.
             </p>
-            <div className="mt-4 rounded-xl bg-[#F6F8F7] p-4 text-xs leading-6 text-slate-700 space-y-1">
-              <p className="font-bold text-slate-900">فرمول علمی محاسبه کالری‌سوزی فعالیت‌ها (Compendium of Physical Activities):</p>
+            <div className="mt-4 rounded-xl bg-[#F6F8F7] dark:bg-slate-800 p-4 text-xs leading-6 text-slate-700 dark:text-slate-300 space-y-1">
+              <p className="font-bold text-slate-900 dark:text-slate-100">فرمول علمی محاسبه کالری‌سوزی فعالیت‌ها (Compendium of Physical Activities):</p>
               <p className="font-mono-num text-left" dir="ltr">
                 Calories Burned (kcal) = (MET × 3.5 × Weight_kg / 200) × Duration_minutes
               </p>
-              <p className="font-bold text-slate-900 pt-2">فرمول محاسبه متابولیسم پایه (Mifflin-St Jeor BMR):</p>
+              <p className="font-bold text-slate-900 dark:text-slate-100 pt-2">فرمول محاسبه متابولیسم پایه (Mifflin-St Jeor BMR):</p>
               <p className="font-mono-num text-left" dir="ltr">
                 BMR = (10 × Weight_kg) + (6.25 × Height_cm) − (5 × Age) + (Male ? +5 : −161)
               </p>
@@ -498,21 +508,21 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {GITHUB_DATA_SOURCES.map((src) => (
-              <div key={src.repo} className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-3">
+              <div key={src.repo} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-3">
                 <div>
                   <a
                     href={src.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F766E] hover:underline font-mono-num"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F766E] dark:text-teal-400 hover:underline font-mono-num"
                     dir="ltr"
                   >
                     <span>{src.repo}</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
-                  <p className="mt-2 text-sm text-slate-700 leading-6">{src.role}</p>
+                  <p className="mt-2 text-sm text-slate-700 dark:text-slate-300 leading-6">{src.role}</p>
                 </div>
-                <p className="text-xs font-medium text-slate-400">{src.records}</p>
+                <p className="text-xs font-medium text-slate-400 dark:text-slate-500">{src.records}</p>
               </div>
             ))}
           </div>

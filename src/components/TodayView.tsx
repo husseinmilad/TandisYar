@@ -88,10 +88,10 @@ export const TodayView: React.FC<TodayViewProps> = ({
       {/* Horizontal 7-Day Date Selector */}
       <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 sm:text-2xl text-balance">
+          <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-100 sm:text-2xl text-balance">
             سلام، {activeUser.name}
           </h1>
-          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
             {formatPersianFullDate(selectedDate)} · {currentDiet.nameFa} · شاخص توده بدنی {formatDecimalFa(bmi)}
           </p>
         </div>
@@ -108,7 +108,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 className={`flex min-w-[68px] flex-col items-center justify-center rounded-xl px-2.5 py-2 text-xs transition-colors shrink-0 min-h-[52px] ${
                   active
                     ? 'bg-[#0F766E] text-white font-bold'
-                    : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300'
+                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
                 <span className="text-[11px] opacity-85">{weekday}</span>
@@ -121,7 +121,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
       {/* Primary Hero Calorie Balance Split */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 flex flex-col justify-between gap-6">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-5">
               <div className="relative flex h-36 w-36 shrink-0 items-center justify-center">
@@ -131,7 +131,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                     cy="74"
                     r={ringRadius}
                     fill="none"
-                    stroke="#E2E8F0"
+                    className="stroke-slate-200 dark:stroke-slate-800"
                     strokeWidth="11"
                   />
                   <circle
@@ -150,12 +150,12 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                   <span
                     className={`text-2xl font-extrabold tabular-nums ${
-                      remaining < 0 ? 'text-red-600' : 'text-slate-900'
+                      remaining < 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
                     }`}
                   >
                     {formatNumFa(Math.abs(remaining))}
                   </span>
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     {remaining < 0 ? 'مازاد کالری' : 'کالری باقیمانده'}
                   </span>
                 </div>
@@ -163,19 +163,19 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs font-medium text-slate-500">هدف کالری روزانه (بر پایه TDEE)</p>
-                  <p className="text-xl font-extrabold text-slate-900 tabular-nums">
-                    {formatNumFa(dailyTarget)} <span className="text-xs font-medium text-slate-500">کیلوکالری</span>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">هدف کالری روزانه (بر پایه TDEE)</p>
+                  <p className="text-xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+                    {formatNumFa(dailyTarget)} <span className="text-xs font-medium text-slate-500 dark:text-slate-400">کیلوکالری</span>
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 tabular-nums">
-                  <span>دریافتی: <strong className="text-[#0F766E]">{formatNumFa(totals.caloriesIn)}</strong></span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+                  <span>دریافتی: <strong className="text-[#0F766E] dark:text-teal-400">{formatNumFa(totals.caloriesIn)}</strong></span>
                   <span aria-hidden="true">·</span>
-                  <span>سوزانده‌شده: <strong className="text-[#EA580C]">{formatNumFa(totals.caloriesBurned)}</strong></span>
+                  <span>سوزانده‌شده: <strong className="text-[#EA580C] dark:text-orange-400">{formatNumFa(totals.caloriesBurned)}</strong></span>
                   <span aria-hidden="true">·</span>
-                  <span>خالص: <strong className="text-slate-900">{formatNumFa(totals.netCalories)}</strong></span>
+                  <span>خالص: <strong className="text-slate-900 dark:text-slate-100">{formatNumFa(totals.netCalories)}</strong></span>
                 </div>
-                <p className="text-[11px] text-slate-400 tabular-nums">
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
                   متابولیسم پایه (BMR): {formatNumFa(bmr)} · مصرف کل روزانه (TDEE): {formatNumFa(tdee)} کیلوکالری
                 </p>
               </div>
@@ -183,7 +183,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           </div>
 
           {/* Macros Progress Bars */}
-          <div className="grid grid-cols-3 gap-4 border-t border-slate-100 pt-5">
+          <div className="grid grid-cols-3 gap-4 border-t border-slate-100 dark:border-slate-800 pt-5">
             {[
               { label: 'پروتئین', current: totals.protein, target: targetProteinG, bar: 'bg-[#0F766E]' },
               { label: 'کربوهیدرات', current: totals.carbs, target: targetCarbsG, bar: 'bg-sky-600' },
@@ -192,13 +192,13 @@ export const TodayView: React.FC<TodayViewProps> = ({
               const pct = Math.min(100, Math.round((macro.current / Math.max(1, macro.target)) * 100));
               return (
                 <div key={macro.label} className="space-y-1.5">
-                  <div className="flex items-baseline justify-between text-xs">
-                    <span className="font-semibold text-slate-700">{macro.label}</span>
-                    <span className="text-slate-500 tabular-nums">
+                  <div className="flex items-baseline justify-between text-xs gap-1">
+                    <span className="font-semibold text-slate-700 dark:text-slate-200">{macro.label}</span>
+                    <span className="text-slate-500 dark:text-slate-400 tabular-nums">
                       {formatDecimalFa(macro.current, 0)} / {formatNumFa(macro.target)} گرم
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div className={`h-full rounded-full ${macro.bar}`} style={{ width: `${pct}%` }} />
                   </div>
                 </div>
@@ -218,24 +218,24 @@ export const TodayView: React.FC<TodayViewProps> = ({
             <button
               type="button"
               onClick={onOpenQuickActivity}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors min-h-[44px] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors min-h-[44px] whitespace-nowrap"
             >
-              <Flame className="h-4 w-4 text-[#EA580C]" />
+              <Flame className="h-4 w-4 text-[#EA580C] dark:text-orange-400" />
               <span>ثبت ورزش</span>
             </button>
             <button
               type="button"
               onClick={onGoToAutoTracker}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition-colors min-h-[44px] whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors min-h-[44px] whitespace-nowrap"
             >
-              <Activity className="h-4 w-4 text-[#0F766E]" />
+              <Activity className="h-4 w-4 text-[#0F766E] dark:text-teal-400" />
               <span>ردیابی خودکار</span>
             </button>
           </div>
         </div>
 
         {/* Right Editorial Feature Card */}
-        <div className="lg:col-span-5 relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 min-h-[240px]">
+        <div className="lg:col-span-5 relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 min-h-[240px]">
           {!imgFailed ? (
             <img
               src={HERO_NUTRITION_IMG}
@@ -264,17 +264,17 @@ export const TodayView: React.FC<TodayViewProps> = ({
       {/* 3-Column Utility Strip: Water, Steps, Weight */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {/* Water Tracker */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex items-center justify-between gap-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-sky-700">
+            <div className="flex items-center gap-2 text-xs font-semibold text-sky-700 dark:text-sky-400">
               <Droplets className="h-4 w-4" />
               <span>مصرف آب روزانه</span>
             </div>
-            <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+            <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
               {formatNumFa(totals.waterGlasses)}{' '}
-              <span className="text-xs font-medium text-slate-500">از {formatNumFa(activeUser.waterGoalGlasses)} لیوان</span>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">از {formatNumFa(activeUser.waterGoalGlasses)} لیوان</span>
             </p>
-            <p className="text-xs text-slate-500 tabular-nums">
+            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
               معادل {formatDecimalFa(totals.waterGlasses * 0.25, 2)} لیتر آب
             </p>
           </div>
@@ -282,7 +282,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
             <button
               type="button"
               onClick={() => updateWater(-1)}
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-lg font-bold text-slate-700 hover:bg-slate-50"
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-lg font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
               aria-label="کاهش یک لیوان آب"
             >
               −
@@ -299,17 +299,17 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </div>
 
         {/* Daily Steps */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex items-center justify-between gap-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex items-center justify-between gap-4">
           <div className="space-y-1 flex-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#0F766E]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#0F766E] dark:text-teal-400">
               <Footprints className="h-4 w-4" />
               <span>گام‌های ثبت‌شده</span>
             </div>
-            <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+            <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
               {formatNumFa(totals.steps)}{' '}
-              <span className="text-xs font-medium text-slate-500">از {formatNumFa(activeUser.dailyStepGoal)} گام</span>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">از {formatNumFa(activeUser.dailyStepGoal)} گام</span>
             </p>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
               <div
                 className="h-full rounded-full bg-[#0F766E]"
                 style={{ width: `${Math.min(100, Math.round((totals.steps / Math.max(1, activeUser.dailyStepGoal)) * 100))}%` }}
@@ -319,17 +319,17 @@ export const TodayView: React.FC<TodayViewProps> = ({
           <button
             type="button"
             onClick={onGoToAutoTracker}
-            className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap min-h-[42px]"
+            className="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap min-h-[42px]"
           >
             گام‌شمار
           </button>
         </div>
 
         {/* Daily Weight */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex items-center justify-between gap-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-              <Scale className="h-4 w-4 text-[#0F766E]" />
+            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <Scale className="h-4 w-4 text-[#0F766E] dark:text-teal-400" />
               <span>وزن ثبت‌شده</span>
             </div>
             {editingWeight ? (
@@ -341,7 +341,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   max="220"
                   value={weightInput}
                   onChange={(e) => setWeightInput(e.target.value)}
-                  className="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-bold text-slate-900 tabular-nums"
+                  className="w-24 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums"
                 />
                 <button
                   type="submit"
@@ -352,11 +352,11 @@ export const TodayView: React.FC<TodayViewProps> = ({
               </form>
             ) : (
               <>
-                <p className="text-2xl font-extrabold text-slate-900 tabular-nums">
+                <p className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
                   {formatDecimalFa(activeLog.weightKg ?? activeUser.weightKg)}{' '}
-                  <span className="text-xs font-medium text-slate-500">کیلوگرم</span>
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">کیلوگرم</span>
                 </p>
-                <p className="text-xs text-slate-500 tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                   هدف: {formatDecimalFa(activeUser.targetWeightKg)} کیلوگرم
                 </p>
               </>
@@ -369,7 +369,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 setWeightInput(String(activeLog.weightKg ?? activeUser.weightKg));
                 setEditingWeight(true);
               }}
-              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap min-h-[42px]"
+              className="rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap min-h-[42px]"
             >
               ثبت وزن
             </button>
@@ -380,18 +380,18 @@ export const TodayView: React.FC<TodayViewProps> = ({
       {/* Meals & Activities Split */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Meals Log */}
-        <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-5 py-4">
             <div className="flex items-center gap-2">
-              <Utensils className="h-4 w-4 text-[#0F766E]" />
-              <h2 className="text-base font-bold text-slate-900">وعده‌های غذایی امروز</h2>
+              <Utensils className="h-4 w-4 text-[#0F766E] dark:text-teal-400" />
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">وعده‌های غذایی امروز</h2>
             </div>
-            <span className="text-xs font-semibold text-slate-500 tabular-nums">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
               مجموع {formatNumFa(totals.caloriesIn)} کیلوکالری
             </span>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {(['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).map((mt) => {
               const items = mealsByType[mt];
               const subKcal = items.reduce((s, m) => s + m.calories, 0);
@@ -399,15 +399,15 @@ export const TodayView: React.FC<TodayViewProps> = ({
                 <div key={mt} className="p-5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-bold text-slate-900">{MEAL_TYPE_LABELS[mt]}</h3>
-                      <span className="text-xs text-slate-400 tabular-nums">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{MEAL_TYPE_LABELS[mt]}</h3>
+                      <span className="text-xs text-slate-400 dark:text-slate-500 tabular-nums">
                         · {formatNumFa(subKcal)} کیلوکالری
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => onOpenQuickMeal(mt)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:text-[#115E59] py-1.5 px-2.5 rounded-lg hover:bg-[#0F766E]/5"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] dark:text-teal-400 hover:text-[#115E59] py-1.5 px-2.5 rounded-lg hover:bg-[#0F766E]/5 dark:hover:bg-teal-500/10"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>افزودن</span>
@@ -415,23 +415,23 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   </div>
 
                   {items.length > 0 ? (
-                    <ul className="mt-3 divide-y divide-slate-100">
+                    <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
                       {items.map((meal) => (
                         <li key={meal.id} className="flex items-center justify-between py-2.5 gap-3">
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-slate-800 truncate">{meal.foodName}</p>
-                            <p className="text-xs text-slate-500 tabular-nums">
+                            <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{meal.foodName}</p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                               {toFa(meal.quantity)} × {meal.unitLabel} · پروتئین {toFa(meal.protein)} گرم · کربوهیدرات {toFa(meal.carbs)} گرم · ساعت {toFa(meal.timestamp)}
                             </p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-sm font-bold text-slate-900 tabular-nums">
+                            <span className="text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                               {formatNumFa(meal.calories)}
                             </span>
                             <button
                               type="button"
                               onClick={() => deleteMeal(meal.id)}
-                              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                              className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                               aria-label="حذف وعده"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -441,7 +441,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-xs text-slate-400">موردی برای {MEAL_TYPE_LABELS[mt]} ثبت نشده است.</p>
+                    <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">موردی برای {MEAL_TYPE_LABELS[mt]} ثبت نشده است.</p>
                   )}
                 </div>
               );
@@ -450,16 +450,16 @@ export const TodayView: React.FC<TodayViewProps> = ({
         </div>
 
         {/* Activities Log */}
-        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col">
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-5 py-4">
             <div className="flex items-center gap-2">
-              <Flame className="h-4 w-4 text-[#EA580C]" />
-              <h2 className="text-base font-bold text-slate-900">فعالیت‌ها و کالری‌سوزی</h2>
+              <Flame className="h-4 w-4 text-[#EA580C] dark:text-orange-400" />
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">فعالیت‌ها و کالری‌سوزی</h2>
             </div>
             <button
               type="button"
               onClick={onOpenQuickActivity}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#EA580C] hover:text-[#C2410C] py-1.5 px-2.5 rounded-lg hover:bg-orange-50"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#EA580C] dark:text-orange-400 hover:text-[#C2410C] py-1.5 px-2.5 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-500/10"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>ثبت فعالیت</span>
@@ -468,7 +468,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
 
           <div className="flex-1 p-5">
             {activeLog.activities.length > 0 ? (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {activeLog.activities.map((act) => {
                   const srcLabel =
                     act.source === 'auto_sensor'
@@ -481,22 +481,22 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   return (
                     <li key={act.id} className="flex items-center justify-between py-3 gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 truncate">{act.activityName}</p>
-                        <p className="text-xs text-slate-500 tabular-nums mt-0.5">
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{act.activityName}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
                           {formatNumFa(act.durationMinutes)} دقیقه · MET {toFa(act.met)} · {srcLabel} · {toFa(act.timestamp)}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <div className="text-left">
-                          <span className="text-sm font-extrabold text-[#EA580C] tabular-nums">
+                          <span className="text-sm font-extrabold text-[#EA580C] dark:text-orange-400 tabular-nums">
                             −{formatNumFa(act.caloriesBurned)}
                           </span>
-                          <span className="block text-[10px] text-slate-400">کیلوکالری</span>
+                          <span className="block text-[10px] text-slate-400 dark:text-slate-500">کیلوکالری</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => deleteActivity(act.id)}
-                          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                          className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                           aria-label="حذف فعالیت"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -508,8 +508,8 @@ export const TodayView: React.FC<TodayViewProps> = ({
               </ul>
             ) : (
               <div className="py-10 text-center space-y-3">
-                <p className="text-sm font-semibold text-slate-700">هنوز فعالیتی برای امروز ثبت نشده است</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">هنوز فعالیتی برای امروز ثبت نشده است</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   می‌توانید به‌صورت دستی ورزش اضافه کنید یا ردیاب خودکار گام و تمرین را روشن نمایید.
                 </p>
                 <div className="flex items-center justify-center gap-2 pt-1">
@@ -523,7 +523,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
                   <button
                     type="button"
                     onClick={onGoToAutoTracker}
-                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
                     ردیاب خودکار
                   </button>

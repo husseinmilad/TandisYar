@@ -2,16 +2,16 @@
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>تندیس‌یار — کالری‌شمار هوشمند و داشبورد سلامت اندروید</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سلامت همراه — کالری‌شمار هوشمند و داشبورد سلامت</title>
     <meta
       name="description"
-      content="اپلیکیشن اندرویدی فارسی کالری‌شماری غذاهای ایرانی و بین‌المللی، محاسبه کالری‌سوزی ورزش‌ها بر پایه MET، ثبت خودکار فعالیت‌های روزانه، برنامه رژیم غذایی با یادآور و داشبورد مدیریتی حرفه‌ای."
+      content="سلامت همراه؛ اپلیکیشن فارسی کالری‌شماری غذاهای ایرانی و بین‌المللی، محاسبه کالری‌سوزی ورزش‌ها بر پایه MET، ثبت خودکار فعالیت‌های روزانه، برنامه رژیم غذایی با یادآور و داشبورد مدیریتی."
     />
-    <meta property="og:title" content="تندیس‌یار — کالری‌شمار هوشمند و داشبورد سلامت اندروید" />
+    <meta property="og:title" content="سلامت همراه — کالری‌شمار هوشمند و داشبورد سلامت" />
     <meta
       property="og:description"
-      content="اپلیکیشن اندرویدی فارسی کالری‌شماری غذاهای ایرانی و بین‌المللی، محاسبه کالری‌سوزی ورزش‌ها بر پایه MET، ثبت خودکار فعالیت‌های روزانه، برنامه رژیم غذایی با یادآور و داشبورد مدیریتی حرفه‌ای."
+      content="سلامت همراه؛ اپلیکیشن فارسی کالری‌شماری غذاهای ایرانی و بین‌المللی، محاسبه کالری‌سوزی ورزش‌ها بر پایه MET، ثبت خودکار فعالیت‌های روزانه، برنامه رژیم غذایی با یادآور و داشبورد مدیریتی."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -19,9 +19,9 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="تندیس‌یار" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="سلامت همراه" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/______ChatGPT_______________________95d51f9f.png" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/______ChatGPT_______________________95d51f9f.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,8 +29,17 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Vazirmatn:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('salamat_hamrah_theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F6F8F7] text-[#0F172A] antialiased selection:bg-[#0F766E]/15 selection:text-[#0F766E]">
+  <body class="bg-[#F6F8F7] text-[#0F172A] dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-[#0F766E]/15 selection:text-[#0F766E] dark:selection:bg-teal-400/20 dark:selection:text-teal-300">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

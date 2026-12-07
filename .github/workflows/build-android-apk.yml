@@ -1,4 +1,4 @@
-name: Build TandisYar Android APK
+name: Build Salamat Hamrah Android APK
 
 on:
   push:
@@ -48,6 +48,32 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Configure Android icon and disable edge-to-edge overlap
+        run: |
+          LOGO="public/assets/aistudio/______ChatGPT_______________________95d51f9f.png"
+          if [ -f "$LOGO" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp "$LOGO" "$dir/ic_launcher.png"
+                cp "$LOGO" "$dir/ic_launcher_round.png"
+                cp "$LOGO" "$dir/ic_launcher_foreground.png"
+              fi
+            done
+          fi
+          STYLES="android/app/src/main/res/values/styles.xml"
+          if [ -f "$STYLES" ]; then
+            node -e '
+              const fs = require("fs");
+              const p = "android/app/src/main/res/values/styles.xml";
+              let xml = fs.readFileSync(p, "utf8");
+              xml = xml.replace(
+                /<style name="AppTheme\.NoActionBar"[^>]*>/,
+                (m) => m + "\n        <item name=\"android:windowOptOutEdgeToEdgeEnforcement\">true</item>\n        <item name=\"android:fitsSystemWindows\">true</item>"
+              );
+              fs.writeFileSync(p, xml, "utf8");
+            '
+          fi
+
       - name: Sync web assets to Android
         run: npx cap sync android
 
@@ -58,7 +84,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: TandisYar-Android-APK
+          name: SalamatHamrah-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

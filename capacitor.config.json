@@ -1,6 +1,6 @@
 {
-  "appId": "com.tandisyar.health",
-  "appName": "تندیس‌یار",
+  "appId": "com.salamathamrah.health",
+  "appName": "سلامت همراه",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
@@ -8,6 +8,7 @@
   "android": {
     "allowMixedContent": false,
     "captureInput": true,
-    "webContentsDebuggingEnabled": false
+    "webContentsDebuggingEnabled": false,
+    "adjustMarginsForEdgeToEdge": "force"
   }
 }

@@ -167,7 +167,7 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 min-h-[180px]">
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-900 min-h-[180px]">
         {!bannerFailed ? (
           <img
             src={FITNESS_BANNER_IMG}
@@ -181,7 +181,7 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
         )}
         <div className="absolute inset-0 bg-gradient-to-l from-slate-950/85 via-slate-950/55 to-transparent flex flex-col justify-center p-6 text-white">
           <p className="text-xs font-semibold text-emerald-200">
-            ثبت خودکار فعالیت‌های روزانه · حسگر شتاب‌سنج اندروید و قوانین هوشمند
+            ثبت خودکار فعالیت‌های روزانه · حسگر شتاب‌سنج گوشی و قوانین هوشمند
           </p>
           <h1 className="mt-1.5 text-xl font-extrabold sm:text-2xl text-balance max-w-2xl">
             پایش زنده گام‌ها، تایمر هوشمند تمرین و ثبت خودکار روتین‌های روزمره
@@ -195,23 +195,23 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
       {/* Two-Column Live Auto Trackers */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2 items-stretch">
         {/* 1. Accelerometer Auto Step & Activity Detector */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-5">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between gap-5">
           <div>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Smartphone className="h-5 w-5 text-[#0F766E]" />
-                <h2 className="text-base font-bold text-slate-900">تشخیص خودکار حرکت و گام‌شمار حسگر</h2>
+                <Smartphone className="h-5 w-5 text-[#0F766E] dark:text-teal-400" />
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">تشخیص خودکار حرکت و گام‌شمار حسگر</h2>
               </div>
-              <span className={`text-xs font-semibold ${sensorActive ? 'text-[#0F766E]' : 'text-slate-400'}`}>
+              <span className={`text-xs font-semibold ${sensorActive ? 'text-[#0F766E] dark:text-teal-400' : 'text-slate-400 dark:text-slate-500'}`}>
                 {sensorActive ? (simulatingMotion ? 'در حال شبیه‌سازی زنده' : 'حسگر فعال است') : 'آماده شروع'}
               </span>
             </div>
-            <p className="mt-1.5 text-xs leading-6 text-slate-500">
-              روی گوشی اندروید از حسگر شتاب‌سنج (`DeviceMotion`) برای شمارش خودکار گام‌ها استفاده می‌کند؛ در رایانه نیز می‌توانید با «حالت شبیه‌ساز اندروید» عملکرد ثبت خودکار را آزمایش کنید.
+            <p className="mt-1.5 text-xs leading-6 text-slate-500 dark:text-slate-400">
+              روی گوشی از حسگر شتاب‌سنج (`DeviceMotion`) برای شمارش خودکار گام‌ها استفاده می‌کند؛ در رایانه نیز می‌توانید با «تست با شبیه‌ساز گام» عملکرد ثبت خودکار را آزمایش کنید.
             </p>
 
             {/* Activity Mode Selector */}
-            <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
+            <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
               {[
                 { id: 'walk', label: 'پیاده‌روی آرام' },
                 { id: 'brisk', label: 'پیاده‌روی تند' },
@@ -222,7 +222,9 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
                   type="button"
                   onClick={() => setMotionMode(m.id as 'walk' | 'brisk' | 'run')}
                   className={`rounded-lg py-2 text-xs font-semibold transition-colors min-h-[38px] ${
-                    motionMode === m.id ? 'bg-white text-[#0F766E] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                    motionMode === m.id
+                      ? 'bg-white dark:bg-slate-900 text-[#0F766E] dark:text-teal-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   {m.label}
@@ -231,23 +233,23 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
             </div>
 
             {/* Live Sensor Telemetry */}
-            <div className="mt-5 grid grid-cols-3 gap-3 border-y border-slate-100 py-4 text-center">
+            <div className="mt-5 grid grid-cols-3 gap-3 border-y border-slate-100 dark:border-slate-800 py-4 text-center">
               <div>
-                <p className="text-xs text-slate-500">گام زنده</p>
-                <p className="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">{formatNumFa(liveSteps)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">گام زنده</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">{formatNumFa(liveSteps)}</p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">مسافت تخمینی</p>
-                <p className="mt-1 text-2xl font-extrabold text-slate-900 tabular-nums">
-                  {formatDecimalFa(sensorDistanceKm, 2)} <span className="text-xs font-normal text-slate-400">کم</span>
+                <p className="text-xs text-slate-500 dark:text-slate-400">مسافت تخمینی</p>
+                <p className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+                  {formatDecimalFa(sensorDistanceKm, 2)} <span className="text-xs font-normal text-slate-400 dark:text-slate-500">کم</span>
                 </p>
               </div>
               <div>
-                <p className="text-xs text-slate-500">کالری سوزانده‌شده</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#EA580C] tabular-nums">{formatNumFa(sensorBurn)}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">کالری سوزانده‌شده</p>
+                <p className="mt-1 text-2xl font-extrabold text-[#EA580C] dark:text-orange-400 tabular-nums">{formatNumFa(sensorBurn)}</p>
               </div>
             </div>
-            <p className="mt-2 text-xs text-slate-500 tabular-nums flex items-center justify-between">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums flex items-center justify-between">
               <span>زمان پایش: {formatTimer(sensorSeconds)}</span>
               <span>ضریب MET انتخابی: {toFa(sensorMet)}</span>
             </p>
@@ -267,9 +269,9 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
                 <button
                   type="button"
                   onClick={() => startSensorTracking(true)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 min-h-[46px] whitespace-nowrap"
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 min-h-[46px] whitespace-nowrap"
                 >
-                  <Activity className="h-4 w-4 text-[#0F766E]" />
+                  <Activity className="h-4 w-4 text-[#0F766E] dark:text-teal-400" />
                   <span>تست با شبیه‌ساز گام</span>
                 </button>
               </>
@@ -287,28 +289,28 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
         </div>
 
         {/* 2. Live Workout Stopwatch Auto-Logger */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-5">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between gap-5">
           <div>
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Clock className="h-5 w-5 text-[#EA580C]" />
-                <h2 className="text-base font-bold text-slate-900">تایمر هوشمند ثبت تمرین ورزشی</h2>
+                <Clock className="h-5 w-5 text-[#EA580C] dark:text-orange-400" />
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">تایمر هوشمند ثبت تمرین ورزشی</h2>
               </div>
-              <span className="text-xs font-semibold text-slate-500 tabular-nums">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
                 MET {toFa(selectedWorkout.met)}
               </span>
             </div>
-            <p className="mt-1.5 text-xs leading-6 text-slate-500">
+            <p className="mt-1.5 text-xs leading-6 text-slate-500 dark:text-slate-400">
               ورزش مورد نظر را انتخاب کنید و تایمر را بزنید؛ پس از پایان جلسه، کالری دقیق سوزانده‌شده به‌طور خودکار در دفترچه امروز ثبت می‌شود.
             </p>
 
             <div className="mt-4">
-              <label className="block text-xs font-semibold text-slate-600 mb-1.5">انتخاب نوع تمرین</label>
+              <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">انتخاب نوع تمرین</label>
               <select
                 value={selectedWorkoutId}
                 disabled={timerRunning}
                 onChange={(e) => setSelectedWorkoutId(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-[#0F766E] focus:bg-white focus:outline-none disabled:opacity-60 min-h-[44px]"
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:border-[#0F766E] focus:bg-white dark:focus:bg-slate-900 focus:outline-none disabled:opacity-60 min-h-[44px]"
               >
                 {activities.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -318,16 +320,16 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
               </select>
             </div>
 
-            <div className="mt-5 rounded-xl bg-[#F6F8F7] p-5 flex items-center justify-between">
+            <div className="mt-5 rounded-xl bg-[#F6F8F7] dark:bg-slate-800/70 p-5 flex items-center justify-between">
               <div>
-                <p className="text-xs text-slate-500">زمان سپری‌شده</p>
-                <p className="mt-1 text-3xl font-extrabold text-slate-900 font-mono-num">
+                <p className="text-xs text-slate-500 dark:text-slate-400">زمان سپری‌شده</p>
+                <p className="mt-1 text-3xl font-extrabold text-slate-900 dark:text-slate-100 font-mono-num">
                   {formatTimer(timerSeconds)}
                 </p>
               </div>
               <div className="text-left">
-                <p className="text-xs text-slate-500">کالری زنده</p>
-                <p className="mt-1 text-3xl font-extrabold text-[#EA580C] tabular-nums">
+                <p className="text-xs text-slate-500 dark:text-slate-400">کالری زنده</p>
+                <p className="mt-1 text-3xl font-extrabold text-[#EA580C] dark:text-orange-400 tabular-nums">
                   {formatNumFa(liveWorkoutBurn)}
                 </p>
               </div>
@@ -339,7 +341,7 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
               type="button"
               onClick={() => setTimerRunning((r) => !r)}
               className={`flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white min-h-[46px] transition-colors ${
-                timerRunning ? 'bg-slate-800 hover:bg-slate-900' : 'bg-[#0F766E] hover:bg-[#115E59]'
+                timerRunning ? 'bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600' : 'bg-[#0F766E] hover:bg-[#115E59]'
               }`}
             >
               {timerRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -359,11 +361,11 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
       </section>
 
       {/* Automated Daily Routine Rules */}
-      <section className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-slate-200 dark:border-slate-800 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-bold text-slate-900">روتین‌های ثبت خودکار روزانه</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">روتین‌های ثبت خودکار روزانه</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               فعالیت‌های تکرارشونده روزمره خود را تعریف کنید تا با یک لمس یا به‌صورت روزانه در گزارش ثبت شوند.
             </p>
           </div>
@@ -378,15 +380,15 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
         </div>
 
         <div className="p-5 space-y-5">
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {activeUser.autoRoutines.map((rule) => {
               const act = activities.find((a) => a.id === rule.activityId) ?? activities[0];
               const estKcal = calculateCaloriesBurned(act.met, activeUser.weightKg, rule.durationMinutes);
               return (
                 <div key={rule.id} className="flex flex-wrap items-center justify-between gap-3 py-3.5">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-900">{rule.title}</p>
-                    <p className="text-xs text-slate-500 tabular-nums mt-0.5">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{rule.title}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
                       {act.nameFa} · {formatNumFa(rule.durationMinutes)} دقیقه · ساعت {toFa(rule.scheduledTime)} · حدود {formatNumFa(estKcal)} کیلوکالری
                     </p>
                   </div>
@@ -396,8 +398,8 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
                       onClick={() => toggleAutoRoutine(rule.id)}
                       className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors min-h-[36px] ${
                         rule.enabled
-                          ? 'bg-[#0F766E]/10 text-[#0F766E]'
-                          : 'bg-slate-100 text-slate-500'
+                          ? 'bg-[#0F766E]/10 dark:bg-teal-500/15 text-[#0F766E] dark:text-teal-400'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
                       }`}
                     >
                       {rule.enabled ? 'فعال' : 'غیرفعال'}
@@ -405,7 +407,7 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
                     <button
                       type="button"
                       onClick={() => deleteAutoRoutine(rule.id)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+                      className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-600 dark:hover:text-red-400"
                       aria-label="حذف روتین"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -415,24 +417,24 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
               );
             })}
             {activeUser.autoRoutines.length === 0 && (
-              <p className="py-4 text-sm text-slate-500 text-center">هنوز قانون ثبت خودکاری تعریف نشده است.</p>
+              <p className="py-4 text-sm text-slate-500 dark:text-slate-400 text-center">هنوز قانون ثبت خودکاری تعریف نشده است.</p>
             )}
           </div>
 
           {/* Add new routine form */}
-          <form onSubmit={handleAddRoutine} className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-12">
+          <form onSubmit={handleAddRoutine} className="grid grid-cols-1 gap-3 border-t border-slate-100 dark:border-slate-800 pt-5 sm:grid-cols-12">
             <input
               type="text"
               required
               value={routineTitle}
               onChange={(e) => setRoutineTitle(e.target.value)}
               placeholder="عنوان روتین (مثلاً پیاده‌روی عصرگاهی پارک)"
-              className="sm:col-span-4 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm min-h-[44px]"
+              className="sm:col-span-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 min-h-[44px]"
             />
             <select
               value={routineActId}
               onChange={(e) => setRoutineActId(e.target.value)}
-              className="sm:col-span-4 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium min-h-[44px]"
+              className="sm:col-span-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-xs font-medium text-slate-900 dark:text-slate-100 min-h-[44px]"
             >
               {activities.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -446,18 +448,18 @@ export const AutoTrackerView: React.FC<AutoTrackerViewProps> = ({ store }) => {
               max={180}
               value={routineMin}
               onChange={(e) => setRoutineMin(Number(e.target.value) || 20)}
-              className="sm:col-span-1 rounded-xl border border-slate-200 px-2 py-2.5 text-center text-sm font-bold tabular-nums min-h-[44px]"
+              className="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2.5 text-center text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums min-h-[44px]"
               aria-label="دقیقه"
             />
             <input
               type="time"
               value={routineTime}
               onChange={(e) => setRoutineTime(e.target.value)}
-              className="sm:col-span-1 rounded-xl border border-slate-200 px-2 py-2.5 text-xs tabular-nums min-h-[44px]"
+              className="sm:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-2.5 text-xs text-slate-900 dark:text-slate-100 tabular-nums min-h-[44px]"
             />
             <button
               type="submit"
-              className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 min-h-[44px] whitespace-nowrap"
+              className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 dark:bg-teal-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-800 dark:hover:bg-teal-500 min-h-[44px] whitespace-nowrap"
             >
               <Plus className="h-4 w-4" />
               <span>افزودن روتین</span>

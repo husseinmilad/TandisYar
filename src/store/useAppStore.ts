@@ -17,7 +17,9 @@ import { calculateCaloriesBurned, INITIAL_ACTIVITIES } from '../data/activities'
 import { createInitialUsers, formatDateISO } from '../data/seedUsers';
 import { playReminderChime } from '../utils/format';
 
-const STORAGE_KEY = 'tandisyar_state_v1';
+const STORAGE_KEY = 'salamat_hamrah_state_v1';
+const LEGACY_STORAGE_KEY = 'tandisyar_state_v1';
+const APP_ICON_URL = '/assets/aistudio/______ChatGPT_______________________95d51f9f.png';
 
 interface PersistedState {
   users: UserProfile[];
@@ -28,11 +30,14 @@ interface PersistedState {
 
 function loadInitialState(): PersistedState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as PersistedState;
       if (Array.isArray(parsed.users) && parsed.users.length > 0 && Array.isArray(parsed.foods)) {
-        return parsed;
+        return {
+          ...parsed,
+          activities: Array.isArray(parsed.activities) ? parsed.activities : INITIAL_ACTIVITIES,
+        };
       }
     }
   } catch {
@@ -112,7 +117,7 @@ export function useAppStore() {
           pushToast(`یادآور: ${rem.title}`, `زمان برنامه‌ریزی‌شده (${rem.time}) فرا رسید.`, 'info');
           if ('Notification' in window && Notification.permission === 'granted') {
             try {
-              new Notification('تندیس‌یار — یادآور سلامت', { body: rem.title, icon: '/pwa-192x192.png' });
+              new Notification('سلامت همراه — یادآور سلامت', { body: rem.title, icon: APP_ICON_URL });
             } catch {
               // Notification failed inside iframe
             }
@@ -366,7 +371,7 @@ export function useAppStore() {
       pushToast(`پیش‌نمایش یادآور: ${rem.title}`, `زمان تنظیم‌شده: ${rem.time} · ${rem.daysLabel}`, 'info');
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
-          new Notification('تندیس‌یار — یادآور سلامت', { body: rem.title, icon: '/pwa-192x192.png' });
+          new Notification('سلامت همراه — یادآور سلامت', { body: rem.title, icon: APP_ICON_URL });
         } catch {
           // Ignore iframe restriction
         }
@@ -526,6 +531,116 @@ export function useAppStore() {
     pushToast('داده‌های نمونه با موفقیت بازنشانی شدند', undefined, 'info');
   }, [pushToast]);
 
+  const clearAllData = useCallback(() => {
+    const todayIso = formatDateISO(new Date());
+    const cleanUser: UserProfile = {
+      id: `usr-clean-${Date.now()}`,
+      name: 'کاربر جدید',
+      city: 'تهران',
+      age: 30,
+      gender: 'male',
+      heightCm: 175,
+      weightKg: 75,
+      targetWeightKg: 72,
+      activityLevel: 'moderate',
+      goal: 'maintain',
+      dietPlanId: 'balanced_iranian',
+      dailyStepGoal: 8000,
+      waterGoalGlasses: 8,
+      status: 'active',
+      joinedDate: 'امروز',
+      logs: {
+        [todayIso]: {
+          date: todayIso,
+          meals: [],
+          activities: [],
+          waterGlasses: 0,
+          steps: 0,
+          weightKg: 75,
+        },
+      },
+      reminders: [],
+      autoRoutines: [],
+    };
+
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+      // Ignore storage removal errors
+    }
+
+    setState({
+      users: [cleanUser],
+      activeUserId: cleanUser.id,
+      foods: INITIAL_FOODS,
+      activities: INITIAL_ACTIVITIES,
+    });
+    setSelectedDate(todayIso);
+    pushToast('تمام داده‌ها پاکسازی شدند', 'پروفایل جدید و خالی آماده ثبت اطلاعات شماست.', 'info');
+  }, [pushToast]);
+
+  const exportFullBackup = useCallback(() => {
+    try {
+      const todayIso = formatDateISO(new Date());
+      const payload = {
+        app: 'سلامت همراه',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `salamat-hamrah-backup-${todayIso}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      pushToast('فایل پشتیبان ذخیره شد', `نام فایل: salamat-hamrah-backup-${todayIso}.json`);
+    } catch {
+      pushToast('خطا در ایجاد فایل پشتیبان', 'لطفاً دوباره تلاش کنید.', 'warning');
+    }
+  }, [state, pushToast]);
+
+  const restoreFromBackup = useCallback(
+    (rawJson: string) => {
+      try {
+        const parsed = JSON.parse(rawJson) as { data?: Partial<PersistedState> } & Partial<PersistedState>;
+        const candidate = parsed.data ?? parsed;
+        if (
+          !candidate ||
+          !Array.isArray(candidate.users) ||
+          candidate.users.length === 0 ||
+          !Array.isArray(candidate.foods)
+        ) {
+          pushToast('فایل پشتیبان نامعتبر است', 'ساختار فایل JSON با سلامت همراه همخوانی ندارد.', 'warning');
+          return;
+        }
+
+        const nextActiveId = candidate.users.some((u) => u.id === candidate.activeUserId)
+          ? (candidate.activeUserId as string)
+          : candidate.users[0].id;
+
+        setState({
+          users: candidate.users,
+          activeUserId: nextActiveId,
+          foods: candidate.foods,
+          activities:
+            Array.isArray(candidate.activities) && candidate.activities.length > 0
+              ? candidate.activities
+              : INITIAL_ACTIVITIES,
+        });
+        setSelectedDate(formatDateISO(new Date()));
+        pushToast('اطلاعات با موفقیت بازیابی شدند', `${candidate.users.length} پروفایل کاربری و تمام سوابق بازگردانی شدند.`);
+      } catch {
+        pushToast('خطا در خواندن فایل پشتیبان', 'لطفاً یک فایل JSON معتبر انتخاب کنید.', 'warning');
+      }
+    },
+    [pushToast]
+  );
+
   return {
     users: state.users,
     activeUser,
@@ -558,6 +673,9 @@ export function useAppStore() {
     addCustomActivity,
     addNewUser,
     resetDemoData,
+    clearAllData,
+    exportFullBackup,
+    restoreFromBackup,
   };
 }
 

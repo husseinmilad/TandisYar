@@ -12,11 +12,11 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: ['assets/aistudio/______ChatGPT_______________________95d51f9f.png'],
         manifest: {
           id: '/',
-          name: 'تندیس‌یار — کالری‌شمار هوشمند و داشبورد سلامت',
-          short_name: 'تندیس‌یار',
+          name: 'سلامت همراه — کالری‌شمار هوشمند و داشبورد سلامت',
+          short_name: 'سلامت همراه',
           description: 'کالری‌شماری غذاهای ایرانی و بین‌المللی، کالری‌سوزی MET، ردیابی خودکار فعالیت، رژیم غذایی و داشبورد مدیریتی.',
           theme_color: '#0F766E',
           background_color: '#F6F8F7',
@@ -29,19 +29,19 @@ export default defineConfig(() => {
           categories: ['health', 'fitness', 'lifestyle', 'medical'],
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: '/assets/aistudio/______ChatGPT_______________________95d51f9f.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/assets/aistudio/______ChatGPT_______________________95d51f9f.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: '/assets/aistudio/______ChatGPT_______________________95d51f9f.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',

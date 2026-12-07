@@ -70,30 +70,30 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-xs md:items-center md:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-xs md:items-center md:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-t-3xl border border-slate-200 bg-white md:rounded-2xl overflow-hidden flex flex-col max-h-[88vh]"
+        className="w-full max-w-xl rounded-t-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 md:rounded-2xl overflow-hidden flex flex-col max-h-[88vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 md:hidden" />
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-slate-700 md:hidden" />
 
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-5 py-4">
           <div className="flex items-center gap-2.5">
             {mode === 'meal' ? (
-              <Utensils className="h-5 w-5 text-[#0F766E]" />
+              <Utensils className="h-5 w-5 text-[#0F766E] dark:text-teal-400" />
             ) : (
-              <Flame className="h-5 w-5 text-[#EA580C]" />
+              <Flame className="h-5 w-5 text-[#EA580C] dark:text-orange-400" />
             )}
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               {mode === 'meal' ? 'ثبت سریع وعده غذایی' : 'ثبت فعالیت ورزشی و کالری‌سوزی'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             aria-label="بستن پنجره"
           >
             <X className="h-5 w-5" />
@@ -104,15 +104,17 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
           <div className="overflow-y-auto p-5 space-y-5">
             {mode === 'meal' && (
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-2">وعده مورد نظر</label>
-                <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-slate-100 p-1">
+                <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">وعده مورد نظر</label>
+                <div className="grid grid-cols-4 gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
                   {(['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).map((mt) => (
                     <button
                       key={mt}
                       type="button"
                       onClick={() => setMealType(mt)}
                       className={`min-h-[38px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                        mealType === mt ? 'bg-white text-[#0F766E] shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                        mealType === mt
+                          ? 'bg-white dark:bg-slate-900 text-[#0F766E] dark:text-teal-400 shadow-xs'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                       }`}
                     >
                       {MEAL_TYPE_LABELS[mt]}
@@ -133,13 +135,13 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                     ? 'جستجوی غذای ایرانی یا بین‌المللی (مثلاً قورمه‌سبزی، سنگک، تخم‌مرغ)...'
                     : 'جستجوی ورزش یا فعالیت (مثلاً دویدن، پیاده‌روی، شنا، بدنسازی)...'
                 }
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-10 pl-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 py-2.5 pr-10 pl-4 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white dark:focus:bg-slate-900 focus:outline-none"
               />
             </div>
 
             {mode === 'meal' ? (
               <>
-                <div className="max-h-44 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200">
+                <div className="max-h-44 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800">
                   {filteredFoods.map((food) => {
                     const isSel = selectedFood?.id === food.id;
                     return (
@@ -152,46 +154,48 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                           setQuantity(1);
                         }}
                         className={`w-full flex items-center justify-between px-4 py-2.5 text-right transition-colors min-h-[48px] ${
-                          isSel ? 'bg-[#0F766E]/8 text-[#0F766E]' : 'hover:bg-slate-50 text-slate-800'
+                          isSel
+                            ? 'bg-[#0F766E]/10 dark:bg-teal-500/15 text-[#0F766E] dark:text-teal-300'
+                            : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         <div className="min-w-0 pl-3">
                           <p className="text-sm font-semibold truncate">{food.nameFa}</p>
-                          <p className="text-xs text-slate-500 tabular-nums">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                             {formatNumFa(food.caloriesPer100g)} کالری در ۱۰۰ گرم · پروتئین {toFa(food.proteinPer100g)} گرم
                           </p>
                         </div>
-                        <span className="text-xs font-semibold text-slate-500 whitespace-nowrap shrink-0 tabular-nums">
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
                           {food.servings[0]?.label}
                         </span>
                       </button>
                     );
                   })}
                   {filteredFoods.length === 0 && (
-                    <p className="p-4 text-center text-sm text-slate-500">غذایی با این نام یافت نشد.</p>
+                    <p className="p-4 text-center text-sm text-slate-500 dark:text-slate-400">غذایی با این نام یافت نشد.</p>
                   )}
                 </div>
 
                 {selectedFood && (
-                  <div className="rounded-xl border border-slate-200 bg-[#F6F8F7] p-4 space-y-4">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F6F8F7] dark:bg-slate-800/60 p-4 space-y-4">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm font-bold text-slate-900">{selectedFood.nameFa}</p>
-                        <p className="text-xs text-slate-500 mt-0.5">منبع داده: {selectedFood.sourceRepo}</p>
+                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{selectedFood.nameFa}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">منبع داده: {selectedFood.sourceRepo}</p>
                       </div>
                       <div className="text-left shrink-0">
-                        <p className="text-xl font-extrabold text-[#0F766E] tabular-nums">{formatNumFa(previewKcal)}</p>
-                        <p className="text-[11px] text-slate-500">کیلوکالری ({formatNumFa(totalGrams)} گرم)</p>
+                        <p className="text-xl font-extrabold text-[#0F766E] dark:text-teal-400 tabular-nums">{formatNumFa(previewKcal)}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">کیلوکالری ({formatNumFa(totalGrams)} گرم)</p>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 mb-1.5">واحد اندازه‌گیری</label>
+                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">واحد اندازه‌گیری</label>
                         <select
                           value={servingIdx}
                           onChange={(e) => setServingIdx(Number(e.target.value))}
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0F766E] focus:outline-none min-h-[42px]"
+                          className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-[#0F766E] focus:outline-none min-h-[42px]"
                         >
                           {selectedFood.servings.map((s, idx) => (
                             <option key={s.label} value={idx}>
@@ -201,12 +205,12 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 mb-1.5">تعداد / ضریب</label>
+                        <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">تعداد / ضریب</label>
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => setQuantity((q) => Math.max(0.5, Number((q - 0.5).toFixed(1))))}
-                            className="flex h-[42px] w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-base font-bold text-slate-700 hover:bg-slate-50"
+                            className="flex h-[42px] w-11 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                           >
                             −
                           </button>
@@ -217,12 +221,12 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                             step={0.5}
                             value={quantity}
                             onChange={(e) => setQuantity(Math.max(0.25, Number(e.target.value) || 0.5))}
-                            className="w-full rounded-xl border border-slate-200 bg-white py-2 text-center text-sm font-bold text-slate-900 tabular-nums min-h-[42px]"
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 text-center text-sm font-bold text-slate-900 dark:text-slate-100 tabular-nums min-h-[42px]"
                           />
                           <button
                             type="button"
                             onClick={() => setQuantity((q) => Math.min(20, Number((q + 0.5).toFixed(1))))}
-                            className="flex h-[42px] w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-base font-bold text-slate-700 hover:bg-slate-50"
+                            className="flex h-[42px] w-11 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-base font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                           >
                             +
                           </button>
@@ -234,7 +238,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
               </>
             ) : (
               <>
-                <div className="max-h-44 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200">
+                <div className="max-h-44 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800">
                   {filteredActivities.map((act) => {
                     const isSel = selectedActivity?.id === act.id;
                     return (
@@ -243,16 +247,18 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                         type="button"
                         onClick={() => setSelectedActivity(act)}
                         className={`w-full flex items-center justify-between px-4 py-2.5 text-right transition-colors min-h-[48px] ${
-                          isSel ? 'bg-[#EA580C]/8 text-[#EA580C]' : 'hover:bg-slate-50 text-slate-800'
+                          isSel
+                            ? 'bg-[#EA580C]/10 dark:bg-orange-500/15 text-[#EA580C] dark:text-orange-300'
+                            : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         <div className="min-w-0 pl-3">
                           <p className="text-sm font-semibold truncate">{act.nameFa}</p>
-                          <p className="text-xs text-slate-500 tabular-nums">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                             ضریب MET: {toFa(act.met)} · شدت {act.intensity}
                           </p>
                         </div>
-                        <span className="text-xs font-semibold text-slate-600 whitespace-nowrap shrink-0 tabular-nums">
+                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
                           {formatNumFa(calculateCaloriesBurned(act.met, userWeightKg, 30))} کالری / ۳۰ دقیقه
                         </span>
                       </button>
@@ -261,24 +267,24 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                 </div>
 
                 {selectedActivity && (
-                  <div className="rounded-xl border border-slate-200 bg-[#F6F8F7] p-4 space-y-4">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-[#F6F8F7] dark:bg-slate-800/60 p-4 space-y-4">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm font-bold text-slate-900">{selectedActivity.nameFa}</p>
-                        <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{selectedActivity.nameFa}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                           بر اساس وزن فعلی ({toFa(userWeightKg)} کیلوگرم) و ضریب MET {toFa(selectedActivity.met)}
                         </p>
                       </div>
                       <div className="text-left shrink-0">
-                        <p className="text-xl font-extrabold text-[#EA580C] tabular-nums">{formatNumFa(previewBurn)}</p>
-                        <p className="text-[11px] text-slate-500">کیلوکالری سوزانده‌شده</p>
+                        <p className="text-xl font-extrabold text-[#EA580C] dark:text-orange-400 tabular-nums">{formatNumFa(previewBurn)}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">کیلوکالری سوزانده‌شده</p>
                       </div>
                     </div>
 
                     <div>
-                      <div className="flex items-center justify-between text-xs text-slate-600 mb-2">
+                      <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 mb-2">
                         <span>مدت زمان فعالیت</span>
-                        <span className="font-bold text-slate-900 tabular-nums">{formatNumFa(durationMin)} دقیقه</span>
+                        <span className="font-bold text-slate-900 dark:text-slate-100 tabular-nums">{formatNumFa(durationMin)} دقیقه</span>
                       </div>
                       <input
                         type="range"
@@ -298,7 +304,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
                             className={`flex-1 rounded-lg py-1.5 text-xs font-semibold tabular-nums transition-colors ${
                               durationMin === m
                                 ? 'bg-[#EA580C] text-white'
-                                : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
+                                : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                             }`}
                           >
                             {toFa(m)} دقیقه
@@ -312,7 +318,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
             )}
           </div>
 
-          <div className="border-t border-slate-200 bg-white px-5 py-4 flex items-center gap-3">
+          <div className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-4 flex items-center gap-3">
             <button
               type="submit"
               className={`flex-1 inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white transition-colors min-h-[46px] ${
@@ -325,7 +331,7 @@ export const QuickLogModal: React.FC<QuickLogModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 min-h-[46px]"
+              className="rounded-xl border border-slate-200 dark:border-slate-700 px-5 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 min-h-[46px]"
             >
               انصراف
             </button>
