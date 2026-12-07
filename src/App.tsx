@@ -176,7 +176,6 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => {
-                  if (item.id === 'admin') setAdminInitialSection('dashboard');
                   setActiveTab(item.id);
                 }}
                 className={`flex flex-col items-center justify-center min-h-[48px] transition-colors ${
