@@ -53,6 +53,7 @@ jobs:
 
       - name: Generate Android launcher icons from supplied logo
         run: |
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           python3 -m pip install --quiet pillow
           python3 - <<'PY'
           from pathlib import Path
