@@ -21,7 +21,7 @@ import { AdminApkView } from './components/AdminApkView';
 import { QuickLogModal } from './components/QuickLogModal';
 import { OfflineIndicator } from './components/PWAInstallButton';
 
-const APP_LOGO_IMG = '/assets/aistudio/______ChatGPT_______________________95d51f9f.png';
+const APP_LOGO_IMG = '/icon.svg';
 
 const NAV_ITEMS: { id: AppTab; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'داشبورد روزانه', shortLabel: 'امروز', icon: LayoutDashboard },
@@ -49,7 +49,7 @@ export default function App() {
           {!iconFailed ? (
             <img
               src={APP_LOGO_IMG}
-              alt="نشان سلامت همراه"
+              alt="لوگوی سلامت همراه"
               referrerPolicy="no-referrer"
               onError={() => setIconFailed(true)}
               className="h-9 w-9 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-700"
