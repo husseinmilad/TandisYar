@@ -21,6 +21,7 @@ import {
   Download,
   FileSpreadsheet,
   Plus,
+  Pencil,
   Printer,
   Trash2,
   TrendingDown,
@@ -59,6 +60,7 @@ export const DietAnalyticsView: React.FC<DietAnalyticsViewProps> = ({ store, isD
     selectDietPlan,
     addReminder,
     toggleReminder,
+    updateReminder,
     deleteReminder,
     testReminderNow,
     pushToast,
@@ -83,6 +85,27 @@ export const DietAnalyticsView: React.FC<DietAnalyticsViewProps> = ({ store, isD
   const [remType, setRemType] = useState<ReminderItem['type']>('meal');
   const [remTime, setRemTime] = useState('13:00');
   const [remDays, setRemDays] = useState('هر روز');
+  const [editingReminderId, setEditingReminderId] = useState<string | null>(null);
+  const [editRemTitle, setEditRemTitle] = useState('');
+  const [editRemType, setEditRemType] = useState<ReminderItem['type']>('meal');
+  const [editRemTime, setEditRemTime] = useState('13:00');
+  const [editRemDays, setEditRemDays] = useState('هر روز');
+
+  const beginEditReminder = (rem: ReminderItem) => {
+    setEditingReminderId(rem.id);
+    setEditRemTitle(rem.title);
+    setEditRemType(rem.type);
+    setEditRemTime(rem.time);
+    setEditRemDays(rem.daysLabel);
+  };
+
+  const saveReminderEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingReminderId || !editRemTitle.trim()) return;
+    updateReminder(editingReminderId, { title: editRemTitle.trim(), type: editRemType, time: editRemTime, daysLabel: editRemDays });
+    setEditingReminderId(null);
+  };
+
   const [notifPermission, setNotifPermission] = useState<string>(() =>
     typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
   );
@@ -531,6 +554,16 @@ export const DietAnalyticsView: React.FC<DietAnalyticsViewProps> = ({ store, isD
             <div className="divide-y divide-slate-100 dark:divide-slate-800 px-5">
               {activeUser.reminders.map((rem) => (
                 <div key={rem.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  {editingReminderId === rem.id ? (
+                    <form onSubmit={saveReminderEdit} className="grid flex-1 grid-cols-1 sm:grid-cols-4 gap-2">
+                      <input value={editRemTitle} onChange={(e) => setEditRemTitle(e.target.value)} required className="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-2.5 py-2 text-sm" aria-label="عنوان یادآور" />
+                      <select value={editRemType} onChange={(e) => setEditRemType(e.target.value as ReminderItem['type'])} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-2 text-xs"><option value="meal">وعده غذایی</option><option value="water">نوشیدن آب</option><option value="workout">تمرین ورزشی</option><option value="weigh_in">وزن‌کشی</option></select>
+                      <input type="time" value={editRemTime} onChange={(e) => setEditRemTime(e.target.value)} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-2 text-xs" />
+                      <input value={editRemDays} onChange={(e) => setEditRemDays(e.target.value)} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-transparent px-2 py-2 text-xs" placeholder="روزها" />
+                      <div className="sm:col-span-4 flex gap-2"><button type="submit" className="rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-bold text-white">ذخیره</button><button type="button" onClick={() => setEditingReminderId(null)} className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs">انصراف</button></div>
+                    </form>
+                  ) : (
+                  <>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{rem.title}</p>
                     <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
@@ -557,6 +590,7 @@ export const DietAnalyticsView: React.FC<DietAnalyticsViewProps> = ({ store, isD
                     >
                       {rem.enabled ? 'روشن' : 'خاموش'}
                     </button>
+                    <button type="button" onClick={() => beginEditReminder(rem)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-teal-50 dark:hover:bg-teal-950/40 hover:text-[#0F766E]" aria-label="ویرایش یادآور"><Pencil className="h-4 w-4" /></button>
                     <button
                       type="button"
                       onClick={() => deleteReminder(rem.id)}
@@ -566,6 +600,8 @@ export const DietAnalyticsView: React.FC<DietAnalyticsViewProps> = ({ store, isD
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
+                  </>
+                  )}
                 </div>
               ))}
               {activeUser.reminders.length === 0 && (
