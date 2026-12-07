@@ -213,7 +213,7 @@ export function useAppStore() {
         protein: Number((food.proteinPer100g * factor).toFixed(1)),
         carbs: Number((food.carbsPer100g * factor).toFixed(1)),
         fat: Number((food.fatPer100g * factor).toFixed(1)),
-        fiber: Number((food.fiberPer100g * factor).toFixed(1)),
+        fiber: Number(((food.fiberPer100g ?? 0) * factor).toFixed(1)),
         timestamp: timeStr,
       };
 
