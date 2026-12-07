@@ -470,6 +470,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                   <th className="px-4 py-3.5 tabular-nums">پروتئین</th>
                   <th className="px-4 py-3.5 tabular-nums">کربوهیدرات</th>
                   <th className="px-4 py-3.5 tabular-nums">چربی</th>
+                  <th className="px-4 py-3.5 tabular-nums">فیبر</th>
                   <th className="px-5 py-3.5 text-left">اقدام</th>
                 </tr>
               </thead>
