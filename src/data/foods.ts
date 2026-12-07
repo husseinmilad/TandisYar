@@ -21,8 +21,8 @@ export const GITHUB_DATA_SOURCES = [
   {
     repo: 'DavidArthur2/food-nutrition-dataset',
     url: 'https://github.com/DavidArthur2/food-nutrition-dataset',
-    role: 'داده‌های تکمیلی USDA و واحدهای مصرف خانگی برای تطبیق اندازه وعده‌ها',
-    records: '۴۶۱ خوراکی و ۱٬۳۳۵ اندازه مصرف · CC0 1.0',
+    role: 'مرجع کمکی USDA برای اندازه‌های مصرف خانگی؛ در این نسخه فقط واحدهایی اعمال شده‌اند که با نام دقیق تطبیق داشته‌اند',
+    records: '۴۶۱ خوراکی و ۱٬۳۳۵ اندازه در منبع؛ ۶۴ خوراکی با نام دقیق تطبیق داده شد · CC0 1.0',
   },
   {
     repo: 'USDA FoodData Central',
