@@ -70,7 +70,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
     setFoodEditProtein(String(food.proteinPer100g));
     setFoodEditCarbs(String(food.carbsPer100g));
     setFoodEditFat(String(food.fatPer100g));
-    setFoodEditFiber(String(food.fiberPer100g));
+    setFoodEditFiber(food.fiberPer100g == null ? '' : String(food.fiberPer100g));
     setFoodEditServings(food.servings.map((serving) => `${serving.label}=${serving.grams}`).join('\n'));
   };
 
@@ -89,7 +89,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
       proteinPer100g: Math.max(0, Number(foodEditProtein) || 0),
       carbsPer100g: Math.max(0, Number(foodEditCarbs) || 0),
       fatPer100g: Math.max(0, Number(foodEditFat) || 0),
-      fiberPer100g: Math.max(0, Number(foodEditFiber) || 0),
+      fiberPer100g: foodEditFiber.trim() === '' ? null : Math.max(0, Number(foodEditFiber) || 0),
       servings: servings.length ? servings : [{ label: '۱۰۰ گرم', grams: 100 }],
     });
     setEditingFood(null);
@@ -494,6 +494,7 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
                       <td className="px-4 py-3 text-slate-700 dark:text-slate-300 tabular-nums">{toFa(food.proteinPer100g)} گرم</td>
                       <td className="px-4 py-3 text-slate-700 dark:text-slate-300 tabular-nums">{toFa(food.carbsPer100g)} گرم</td>
                       <td className="px-4 py-3 text-slate-700 dark:text-slate-300 tabular-nums">{toFa(food.fatPer100g)} گرم</td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-slate-300 tabular-nums">{food.fiberPer100g == null ? '—' : `${toFa(food.fiberPer100g)} گرم`}</td>
                       <td className="px-5 py-3 text-left">
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
                         <button type="button" onClick={() => beginEditFood(food)} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"><Pencil className="h-3.5 w-3.5" /><span>ویرایش</span></button>
