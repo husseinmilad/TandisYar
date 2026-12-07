@@ -294,6 +294,7 @@ export function useAppStore() {
             [selectedDate]: {
               ...current,
               activities: current.activities.filter((a) => a.id !== activityLogId),
+              steps: Math.max(0, current.steps - (current.activities.find((a) => a.id === activityLogId)?.steps ?? 0)),
             },
           },
         };
