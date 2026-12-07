@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Calculator, Database, ExternalLink, Flame, Plus, Search, Utensils } from 'lucide-react';
 import { AppStore } from '../store/useAppStore';
 import { FOOD_CATEGORY_LABELS, GITHUB_DATA_SOURCES } from '../data/foods';
@@ -22,6 +22,10 @@ export const DatabaseView: React.FC<DatabaseViewProps> = ({ store }) => {
   const [calcMealType, setCalcMealType] = useState<MealType>('lunch');
   const [calcDuration, setCalcDuration] = useState(30);
   const [calcWeight, setCalcWeight] = useState(activeUser.weightKg);
+
+  useEffect(() => {
+    setCalcWeight(activeUser.weightKg);
+  }, [activeUser.weightKg]);
 
   // Add custom modal form toggles
   const [showAddForm, setShowAddForm] = useState(false);

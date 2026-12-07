@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -13,6 +13,7 @@ import {
 import {
   AlertTriangle,
   Download,
+  ExternalLink,
   Eye,
   Flame,
   Package,
@@ -59,6 +60,10 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, initialSubSec
   } = store;
 
   const [subSection, setSubSection] = useState<'dashboard' | 'apk'>(initialSubSection);
+
+  useEffect(() => {
+    setSubSection(initialSubSection);
+  }, [initialSubSection]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'attention' | 'paused'>('all');
   const [inspectedUser, setInspectedUser] = useState<UserProfile | null>(null);
@@ -282,7 +287,7 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, initialSubSec
               </button>
             </div>
             <div className="h-60 w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={complianceChartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} />
@@ -590,6 +595,15 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, initialSubSec
                   <Download className="h-4 w-4" />
                   <span>{generatingZip ? 'در حال آماده‌سازی بسته...' : 'دانلود بسته کامل ساخت APK (ZIP)'}</span>
                 </button>
+                <a
+                  href={`https://www.pwabuilder.com/reportcard?site=${encodeURIComponent(apkWebUrl)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 min-h-[48px]"
+                >
+                  <ExternalLink className="h-4 w-4 text-[#0F766E]" />
+                  <span>ساخت آنلاین APK در PWABuilder</span>
+                </a>
                 <PWAInstallButton />
               </div>
             </div>
@@ -657,7 +671,7 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store, initialSubSec
               <div>
                 <p className="text-xs font-bold text-slate-700 mb-2">روند تغییر وزن (۱۴ روز اخیر)</p>
                 <div className="h-48 w-full" dir="ltr">
-                  <ResponsiveContainer width="100%" height="100%">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                     <LineChart data={inspectedSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                       <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />

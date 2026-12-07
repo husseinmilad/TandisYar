@@ -180,10 +180,31 @@ npx cap open android
 سپس در Android Studio از منوی **Build > Build Bundle(s) / APK(s) > Build APK(s)** فایل نهایی را دریافت کنید.
 `;
 
+  const buildScript = `#!/usr/bin/env bash
+set -euo pipefail
+
+echo "Building TandisYar Web Bundle..."
+npm install
+npm run build
+
+echo "Configuring Capacitor Android Project..."
+npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap add android || true
+npx cap sync android
+
+echo "Compiling Android APK via Gradle..."
+cd android
+chmod +x gradlew
+./gradlew assembleDebug
+
+echo "Done! APK generated at: android/app/build/outputs/apk/debug/app-debug.apk"
+`;
+
   zip.file('capacitor.config.ts', capacitorConfig);
   zip.file('twa-manifest.json', twaManifest);
   zip.file('android/app/src/main/AndroidManifest.xml', androidManifest);
   zip.file('.github/workflows/build-android-apk.yml', githubWorkflow);
+  zip.file('build-apk.sh', buildScript);
   zip.file('README-APK-FA.md', readmeFa);
   zip.file('datasets/foods-iranian-usda.json', JSON.stringify(foods, null, 2));
   zip.file('datasets/activities-compendium-met.json', JSON.stringify(activities, null, 2));

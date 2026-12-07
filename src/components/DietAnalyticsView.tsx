@@ -300,7 +300,7 @@ export const DietAnalyticsView: React.FC<DietAnalyticsViewProps> = ({ store }) =
                 </div>
               </div>
               <div className="h-72 w-full" dir="ltr">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <BarChart data={chartSeries} margin={{ top: 10, right: 12, left: -10, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
                     <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
@@ -329,7 +329,7 @@ export const DietAnalyticsView: React.FC<DietAnalyticsViewProps> = ({ store }) =
                 <p className="text-xs text-slate-500 mt-0.5">نسبت واقعی دریافتی در مقایسه با الگوی رژیم</p>
               </div>
               <div className="h-56 w-full" dir="ltr">
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <PieChart>
                     <Pie
                       data={macroPieData}
@@ -377,7 +377,7 @@ export const DietAnalyticsView: React.FC<DietAnalyticsViewProps> = ({ store }) =
               </div>
             </div>
             <div className="h-64 w-full" dir="ltr">
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <AreaChart data={chartSeries} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="weightGrad" x1="0" y1="0" x2="0" y2="1">
