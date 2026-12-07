@@ -2,7 +2,7 @@ name: Build TandisYar Android APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'feature/**']
     paths:
       - 'capacitor.config.json'
       - '.github/workflows/build-android-apk.yml'
@@ -55,6 +55,9 @@ jobs:
 
       - name: Install web dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: TypeScript validation
+        run: npm run lint
 
       - name: Build web application
         run: npm run build
