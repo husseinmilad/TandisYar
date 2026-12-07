@@ -49,6 +49,7 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store }) => {
     selectDietPlan,
     updateUserProfileFields,
     addNewUser,
+    resetDemoData,
     pushToast,
   } = store;
 
