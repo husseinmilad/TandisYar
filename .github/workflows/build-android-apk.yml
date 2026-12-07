@@ -12,6 +12,17 @@ on:
       - 'package.json'
       - 'bun.lock'
       - 'vite.config.ts'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'capacitor.config.json'
+      - '.github/workflows/build-android-apk.yml'
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'bun.lock'
+      - 'vite.config.ts'
   workflow_dispatch:
 
 permissions:
@@ -55,6 +66,9 @@ jobs:
 
       - name: Install web dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: TypeScript validation
+        run: npm run lint
 
       - name: Build web application
         run: npm run build
