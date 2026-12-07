@@ -479,8 +479,7 @@ export const AdminApkView: React.FC<AdminApkViewProps> = ({ store }) => {
             </div>
           </div>
         </div>
-      )}
-
+      
       {/* User Drill-Down Modal */}
       {inspectedUser && (
         <div
